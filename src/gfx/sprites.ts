@@ -12,8 +12,8 @@ const T: Record<string, string[]> = {
     '.....cc.....',
     '....ccc.....',
     '...cccc...f.',
-    '..ccbcccc.f.',
-    '.cccccccc6f6',
+    '..ccbcccc8f8',
+    '.cccccccc.f.',
     '...5555...f.',
     '...3553...f.',
     '..a5555a..f.',
@@ -44,18 +44,18 @@ const T: Record<string, string[]> = {
     '...cc...',
   ],
   tank: [
-    '...3333...',
-    '..344443..',
-    '..374473..',
-    '.33444433.',
-    '3344444433',
-    '3443443443',
-    '3443443443',
-    '3344444433',
-    '.33444433.',
-    '..344443..',
-    '..33..33..',
-    '.333..333.',
+    '...4444...',
+    '..455554..',
+    '..475574..',
+    '.44555544.',
+    '4455555544',
+    '4554554554',
+    '4554554554',
+    '4455555544',
+    '.44555544.',
+    '..455554..',
+    '..44..44..',
+    '.444..444.',
   ],
   shooter: [
     '..eee...',
@@ -153,23 +153,23 @@ const T: Record<string, string[]> = {
     '.555..555.',
   ],
   boss_colossus: [
-    '.....33333333.....',
-    '....3444444443....',
-    '...344444444443...',
-    '...3477444477443..',
-    '...344444444443...',
-    '..33444333344433..',
-    '.3344444444444433.',
-    '334444444444444433',
-    '344433444444334443',
-    '344433444444334443',
-    '344433444444334443',
-    '33333.34444443.333',
-    '.333..34444443..33',
-    '......34433443....',
-    '......3443.3443...',
-    '.....33443.34433..',
-    '.....3333...3333..',
+    '.....44444444.....',
+    '....4555555554....',
+    '...455555555554...',
+    '...4577555577554..',
+    '...455555555554...',
+    '..44555444455544..',
+    '.4455555555555544.',
+    '445555555555555544',
+    '455544555555445554',
+    '455544555555445554',
+    '455544555555445554',
+    '44444.45555554.444',
+    '.444..45555554..44',
+    '......45544554....',
+    '......4554.4554...',
+    '.....44554.45544..',
+    '.....4444...4444..',
   ],
   boss_queen: [
     'c.......cc.......c',
@@ -306,25 +306,29 @@ export function buildTextures(scene: Phaser.Scene) {
   }
   tex.refresh();
 
-  // ---- пол: процедурный тайл 64×64 ----
+  // ---- пол: процедурный тайл 64×64 — почти однотонный, редкие пятна, без сетки плит ----
   const floor = scene.textures.createCanvas('floor', 64, 64)!;
   const fc = floor.getContext();
   fc.fillStyle = hex(PALETTE[1]);
   fc.fillRect(0, 0, 64, 64);
   const rnd = mulberry(1337);
-  for (let i = 0; i < 70; i++) {
-    fc.fillStyle = hex(rnd() < 0.7 ? PALETTE[2] : PALETTE[0]);
+  for (let i = 0; i < 22; i++) {
+    fc.fillStyle = hex(rnd() < 0.6 ? PALETTE[2] : PALETTE[0]);
     fc.fillRect(Math.floor(rnd() * 32) * 2, Math.floor(rnd() * 32) * 2, 2, 2);
   }
-  // плиты
-  fc.fillStyle = hex(PALETTE[0]);
-  fc.globalAlpha = 0.35;
-  fc.fillRect(0, 0, 64, 2);
-  fc.fillRect(0, 0, 2, 64);
-  fc.fillRect(32, 32, 32, 2);
-  fc.fillRect(32, 0, 2, 32);
-  fc.globalAlpha = 1;
   floor.refresh();
+
+  // ---- виньетка: радиальное затемнение к краям экрана (растягивается под размер камеры) ----
+  const vs = 256;
+  const vig = scene.textures.createCanvas('vignette', vs, vs)!;
+  const vc = vig.getContext();
+  const grad = vc.createRadialGradient(vs / 2, vs / 2, vs * 0.18, vs / 2, vs / 2, vs * 0.72);
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(0.55, 'rgba(0,0,0,0.45)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.92)');
+  vc.fillStyle = grad;
+  vc.fillRect(0, 0, vs, vs);
+  vig.refresh();
 
   // ---- шрифт цифр ----
   const cw = 4 * PX, ch = 6 * PX;
@@ -333,11 +337,11 @@ export function buildTextures(scene: Phaser.Scene) {
   [...FONT_CHARS].forEach((c, i) => {
     const g = FONT[c];
     // обводка
-    ftx.fillStyle = '#0b0b14';
+    ftx.fillStyle = '#060609';
     g.forEach((row, ry) => [...row].forEach((v, rx) => {
       if (v === '1') ftx.fillRect(i * cw + rx * PX, ry * PX, PX * 2, PX * 2);
     }));
-    ftx.fillStyle = '#ffffff';
+    ftx.fillStyle = '#d8d2c6';
     g.forEach((row, ry) => [...row].forEach((v, rx) => {
       if (v === '1') ftx.fillRect(i * cw + rx * PX, ry * PX, PX, PX);
     }));

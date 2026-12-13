@@ -43,9 +43,9 @@ export class FlameTrail extends Spell {
   draw(g: Phaser.GameObjects.Graphics) {
     for (const f of this.patches) {
       const k = f.life / f.max;
-      g.fillStyle(C.fire, 0.28 * k + 0.08);
+      g.fillStyle(C.fire, 0.16 * k + 0.05);
       g.fillCircle(f.x, f.y, f.r);
-      g.fillStyle(C.amber, 0.25 * k);
+      g.fillStyle(C.amber, 0.1 * k);
       g.fillCircle(f.x, f.y, f.r * 0.5);
     }
   }

@@ -1,3 +1,4 @@
+import { C } from '../gfx/palette';
 import { EVOLUTIONS } from '../data/evolutions';
 import { MAX_PASSIVES, MAX_SPELLS, PASSIVES, PASSIVE_BY_ID, type StatKey } from '../data/passives';
 import { SCHOOLS, type School } from '../data/schools';
@@ -81,15 +82,15 @@ export function describeCard(c: Card): CardView {
     }
     case 'passive': {
       const p = PASSIVE_BY_ID[c.id];
-      return { title: p.name, sub: c.next === 1 ? 'Новое!' : `Уровень ${c.next}`, desc: p.fmt(p.values[c.next - 1]), color: 0xc8c8dc, icon: p.icon, badge: 'Пассивка' };
+      return { title: p.name, sub: c.next === 1 ? 'Новое!' : `Уровень ${c.next}`, desc: p.fmt(p.values[c.next - 1]), color: C.light, icon: p.icon, badge: 'Пассивка' };
     }
     case 'evolution': {
       const ev = EVOLUTIONS.find((e) => e.id === c.id)!;
-      return { title: ev.name, sub: 'ЭВОЛЮЦИЯ', desc: ev.desc, color: 0xf2c14e, icon: '✦', badge: `${SPELL_BY_ID[ev.a].name} + ${SPELL_BY_ID[ev.b].name}` };
+      return { title: ev.name, sub: 'ЭВОЛЮЦИЯ', desc: ev.desc, color: C.gold, icon: '✦', badge: `${SPELL_BY_ID[ev.a].name} + ${SPELL_BY_ID[ev.b].name}` };
     }
     case 'heal':
-      return { title: 'Целебный эликсир', sub: '', desc: 'Восстановить 30% здоровья', color: 0xc2183d, icon: '⚗', badge: 'Расходник' };
+      return { title: 'Целебный эликсир', sub: '', desc: 'Восстановить 30% здоровья', color: C.blood, icon: '⚗', badge: 'Расходник' };
     case 'gold':
-      return { title: 'Горсть монет', sub: '', desc: '+15 монет (в эссенцию)', color: 0xffb03b, icon: '◉', badge: 'Расходник' };
+      return { title: 'Горсть монет', sub: '', desc: '+15 монет (в эссенцию)', color: C.amber, icon: '◉', badge: 'Расходник' };
   }
 }

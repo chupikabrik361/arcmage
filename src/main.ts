@@ -28,7 +28,7 @@ const size = computeSize();
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  backgroundColor: '#0b0b14',
+  backgroundColor: '#060609',
   pixelArt: true,
   roundPixels: true,
   antialias: false,

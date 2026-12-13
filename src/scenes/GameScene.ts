@@ -54,6 +54,8 @@ export class GameScene extends Phaser.Scene {
   projectiles: Projectile[] = [];
   gems: Gem[] = [];
   telegraphs: Telegraph[] = [];
+  private vignetteGround!: Phaser.GameObjects.Image;
+  private vignetteTop!: Phaser.GameObjects.Image;
   runes: Rune[] = [];
   corpses: Corpse[] = [];
   hash = new SpatialHash(32);
@@ -111,6 +113,10 @@ export class GameScene extends Phaser.Scene {
     const W = this.scale.width, H = this.scale.height;
 
     this.floor = this.add.tileSprite(0, 0, W, H, 'floor').setOrigin(0).setScrollFactor(0).setDepth(-10);
+    // Темнота: сильная виньетка только по земле (персонажи и телеграфы над ней остаются читаемыми)
+    // и лёгкая — поверх всего мира.
+    this.vignetteGround = this.add.image(0, 0, 'vignette').setOrigin(0).setScrollFactor(0).setDepth(-4).setDisplaySize(W, H);
+    this.vignetteTop = this.add.image(0, 0, 'vignette').setOrigin(0).setScrollFactor(0).setDepth(50).setDisplaySize(W, H).setAlpha(0.3);
     for (let i = 0; i < 70; i++) this.decor.push(this.add.image(0, 0, 'atlas', 'rock').setDepth(-5).setVisible(false));
     this.gUnder = this.add.graphics().setDepth(2);
     this.gOver = this.add.graphics().setDepth(30);
@@ -182,6 +188,8 @@ export class GameScene extends Phaser.Scene {
     const W = this.scale.width, H = this.scale.height;
     this.cameras.main.setSize(W, H);
     this.floor.setSize(W, H);
+    this.vignetteGround.setDisplaySize(W, H);
+    this.vignetteTop.setDisplaySize(W, H);
   }
 
   get paused() { return this.pauses.size > 0; }
@@ -888,7 +896,7 @@ export class GameScene extends Phaser.Scene {
       }
       if (a.flaming && Math.random() < dt * 10) this.fx.trail(a.x + (Math.random() - 0.5) * 6, a.y - 4, C.fire, 0, -30, 0.3);
       a.sprite.setPosition(Math.round(a.x), Math.round(a.y));
-      a.sprite.setTint(a.flaming ? 0xffb080 : 0xffffff);
+      a.sprite.setTint(a.flaming ? 0xd09070 : 0xffffff);
     }
   }
 
@@ -1110,9 +1118,11 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.shake(ms, intensity);
   }
 
+  /** Приглушённая вспышка: полупрозрачный слой цвета, а не полноэкранный засвет камеры. */
   flash(color: number) {
-    const c = Phaser.Display.Color.IntegerToColor(color);
-    this.cameras.main.flash(160, c.red, c.green, c.blue);
+    const cam = this.cameras.main;
+    const r = this.add.rectangle(0, 0, cam.width, cam.height, color, 0.18).setOrigin(0).setScrollFactor(0).setDepth(55);
+    this.tweens.add({ targets: r, alpha: 0, duration: 220, onComplete: () => r.destroy() });
   }
 
   // ───────────────────────── отрисовка ─────────────────────────
@@ -1141,10 +1151,10 @@ export class GameScene extends Phaser.Scene {
       const want = e.flashT > 0 ? 1 : e.freezeT > 0 ? 2 : e.burnT > 0 ? 3 : e.slowT > 0 ? 4 : 0;
       if (want !== e.tintCache) {
         e.tintCache = want;
-        if (want === 1) s.setTintFill(0xffffff);
-        else if (want === 2) s.setTint(0x7fd8ff);
-        else if (want === 3) s.setTint(0xffa070);
-        else if (want === 4) s.setTint(0xb0d8ff);
+        if (want === 1) s.setTintFill(0xcfc9bd);
+        else if (want === 2) s.setTint(0x8fb4c8);
+        else if (want === 3) s.setTint(0xd08a6a);
+        else if (want === 4) s.setTint(0xa8b8c8);
         else s.clearTint();
       }
     }
@@ -1158,7 +1168,7 @@ export class GameScene extends Phaser.Scene {
       if (t.kind === 'circle') {
         g.fillStyle(col, 0.12); g.fillCircle(t.x, t.y, t.r);
         g.fillStyle(col, 0.22); g.fillCircle(t.x, t.y, t.r * k);
-        g.lineStyle(1, col, 0.7); g.strokeCircle(t.x, t.y, t.r);
+        g.lineStyle(2, col, 0.55 + 0.4 * k); g.strokeCircle(t.x, t.y, t.r);
       } else {
         const dx = t.x2 - t.x, dy = t.y2 - t.y, len = Math.hypot(dx, dy) || 1;
         const nx = (-dy / len) * t.w / 2, ny = (dx / len) * t.w / 2;
@@ -1167,13 +1177,15 @@ export class GameScene extends Phaser.Scene {
         const mx = t.x + dx * k, my = t.y + dy * k;
         g.fillStyle(col, 0.25);
         g.fillPoints([{ x: t.x + nx, y: t.y + ny }, { x: mx + nx, y: my + ny }, { x: mx - nx, y: my - ny }, { x: t.x - nx, y: t.y - ny }], true);
+        g.lineStyle(1, col, 0.5 + 0.4 * k);
+        g.strokePoints([{ x: t.x + nx, y: t.y + ny }, { x: t.x2 + nx, y: t.y2 + ny }, { x: t.x2 - nx, y: t.y2 - ny }, { x: t.x - nx, y: t.y - ny }], true);
       }
     }
     // ауры элиток и тени боссов
     for (const e of this.enemies) {
       if (!e.active) continue;
       if (e.elite) {
-        g.lineStyle(1, ELITE_MODS[e.elite].color, 0.5 + 0.3 * Math.sin(this.runTime * 6 + e.id));
+        g.lineStyle(1, ELITE_MODS[e.elite].color, 0.35 + 0.15 * Math.sin(this.runTime * 4 + e.id));
         g.strokeCircle(e.x, e.y, e.r + 3);
       }
       if (e.boss) {
@@ -1207,9 +1219,9 @@ export class GameScene extends Phaser.Scene {
     for (let cx = x0; cx <= x1; cx++) {
       for (let cy = y0; cy <= y1; cy++) {
         const r = mulberry((cx * 73856093) ^ (cy * 19349663));
-        if (r() > 0.3 || i >= this.decor.length) continue;
+        if (r() > 0.18 || i >= this.decor.length) continue;
         const d = this.decor[i++];
-        d.setFrame(frames[(r() * frames.length) | 0]).setPosition(cx * CELL + r() * CELL, cy * CELL + r() * CELL).setVisible(true).setAlpha(0.6);
+        d.setFrame(frames[(r() * frames.length) | 0]).setPosition(cx * CELL + r() * CELL, cy * CELL + r() * CELL).setVisible(true).setAlpha(0.4);
       }
     }
     for (; i < this.decor.length; i++) this.decor[i].setVisible(false);
