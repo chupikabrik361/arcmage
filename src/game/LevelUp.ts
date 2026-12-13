@@ -89,8 +89,8 @@ export function describeCard(c: Card): CardView {
       return { title: ev.name, sub: 'ЭВОЛЮЦИЯ', desc: ev.desc, color: C.gold, icon: '✦', badge: `${SPELL_BY_ID[ev.a].name} + ${SPELL_BY_ID[ev.b].name}` };
     }
     case 'heal':
-      return { title: 'Целебный эликсир', sub: '', desc: 'Восстановить 30% здоровья', color: C.blood, icon: '⚗', badge: 'Расходник' };
+      return { title: 'Целебный эликсир', sub: '', desc: 'Залечивает часть ран', color: C.blood, icon: '⚗', badge: 'Расходник' };
     case 'gold':
-      return { title: 'Горсть монет', sub: '', desc: '+15 монет (в эссенцию)', color: C.amber, icon: '◉', badge: 'Расходник' };
+      return { title: 'Горсть монет', sub: '', desc: 'Немного монет в копилку эссенции', color: C.amber, icon: '◉', badge: 'Расходник' };
   }
 }
