@@ -36,7 +36,7 @@ export abstract class Spell {
   area(key = 'radius'): number { return this.s(key) * this.w.stats.areaMul; }
   /** Количество снарядов с учётом «Множителя». */
   count(key = 'count'): number { return this.s(key) + this.w.stats.projBonus; }
-  hpCost(): number { return this.flags.free ? 0 : this.s('hp'); }
+  hpCost(): number { return this.flags.free || this.cfg.school !== 'blood' ? 0 : this.s('hp'); }
 
   onTick(dt: number) {
     if (!this.hasCooldown) return;

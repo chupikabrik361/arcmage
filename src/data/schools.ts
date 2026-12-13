@@ -25,7 +25,7 @@ export const SCHOOLS: Record<School, SchoolDef> = {
   blood: { id: 'blood', name: 'Магия крови', color: C.blood, icon: '🩸', unlockCost: 450, startSpell: 'blood_lance',
     desc: 'Риск и награда. Платишь здоровьем, сильнее на грани смерти.' },
   chrono: { id: 'chrono', name: 'Хрономантия', color: C.purple, icon: '⌛', unlockCost: 650, startSpell: 'stasis_volley',
-    desc: 'Время. Замедление, эхо-копия, откат на 3 секунды назад.' },
+    desc: 'Время. Замедление, эхо-копия, откат назад во времени.' },
   runes: { id: 'runes', name: 'Рунология', color: C.gold, icon: 'ᚱ', unlockCost: 650, startSpell: 'rune_turret',
     desc: 'Крепость. Ставь руны-турели и заманивай врагов в ловушки.' },
 };

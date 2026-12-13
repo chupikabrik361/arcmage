@@ -2,11 +2,14 @@ import type Phaser from 'phaser';
 import { SPELLS } from '../data/spells';
 import { profile } from '../save/profile';
 import type { GameScene } from '../scenes/GameScene';
+import { joy } from '../game/controls';
 import { h } from './dom';
 
 /** Отладочная панель: включается параметром ?debug=1 в URL. */
 export function initDebug(game: Phaser.Game) {
   if (new URLSearchParams(location.search).get('debug') !== '1') return;
+  // для автотестов (scripts/balance.cjs): бот управляет магом через тот же вектор, что и джойстик
+  (window as unknown as { __joy: typeof joy }).__joy = joy;
   let scene: GameScene | null = null;
   game.events.on('debug-game', (s: GameScene) => { scene = s; });
   game.events.on('debug-menu', () => { scene = null; });
@@ -14,7 +17,7 @@ export function initDebug(game: Phaser.Game) {
   const stats = h('div', { class: 'stats' });
   const select = h('select', null, ...SPELLS.map((s) => h('option', { value: s.id }, `${s.name} (${s.school})`)));
   const live = () => (scene && scene.sys.isActive() ? scene : null);
-  const b = (label: string, fn: (s: GameScene) => void) => h('button', { onclick: () => { const s = live(); if (s) fn(s); } }, label);
+  const b = (label: string, fn: (s: GameScene) => void) => h('button', { onclick: () => { const s = live(); if (s) { s.cheated = true; fn(s); } } }, label);
   const panel = h('div', { id: 'debug' },
     stats,
     h('div', null,

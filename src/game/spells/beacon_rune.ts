@@ -52,7 +52,7 @@ export class BeaconRune extends Spell {
       for (const e of this.w.query(b.rune.x, b.rune.y, R)) {
         if (!e.boss) { e.pullT = 0.15; e.pullX = b.rune.x; e.pullY = b.rune.y; e.pullF = this.s('pull'); }
         if (tick) {
-          this.w.hit(e, this.s('dps') * 0.5, 'runes', { dot: true });
+          this.w.hit(e, this.s('dps') * 0.5 * (this.flags.frozen ? 2 : 1), 'runes', { dot: true });
           if (this.flags.frozen && e.active && (e.x - b.rune.x) ** 2 + (e.y - b.rune.y) ** 2 < 28 * 28) this.w.freeze(e, 1);
         }
       }

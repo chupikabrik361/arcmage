@@ -13,9 +13,11 @@ export class Blink extends Spell {
     const ex = sx + p.dirX * dist, ey = sy + p.dirY * dist;
     const hit = new Set<Enemy>();
     for (let t = 0; t <= dist; t += 10) {
-      for (const e of this.w.query(sx + p.dirX * t, sy + p.dirY * t, 10)) hit.add(e);
+      for (const e of this.w.query(sx + p.dirX * t, sy + p.dirY * t, 16)) hit.add(e);
     }
     for (const e of hit) this.w.hit(e, this.s('dmg'), 'electro');
+    // разряд в точке старта: бьёт тех, кто гнался за магом (обычно толпа сзади, а не впереди)
+    this.w.explode(sx, sy, 48 * this.w.stats.areaMul, this.s('dmg'), 'electro', C.zap);
     this.w.fx.lightning(sx, sy, ex, ey, C.zap, 0.25, 3);
     this.w.fx.burst(sx, sy, C.zap, 8, 60, 0.3, true);
     this.w.teleportPlayer(ex, ey, 0.3);

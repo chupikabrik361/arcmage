@@ -24,8 +24,12 @@ class Profile {
 
   commit() { return this.repo.save(this.data); }
 
-  /** Считает эссенцию, обновляет рекорды и достижения. Возвращает новые достижения. */
-  async finishRun(run: Omit<RunResult, 'essence' | 'endedAt'>): Promise<{ result: RunResult; newAch: string[]; achReward: number }> {
+  /**
+   * Считает эссенцию, обновляет рекорды и достижения. Возвращает новые достижения.
+   * cheated — в забеге нажимали отладочную панель: эссенция начисляется, а рекорды,
+   * статистика, достижения и отправка результата пропускаются.
+   */
+  async finishRun(run: Omit<RunResult, 'essence' | 'endedAt'>, cheated = false): Promise<{ result: RunResult; newAch: string[]; achReward: number }> {
     const d = this.data;
     const greed = 1 + 0.1 * this.up('greed');
     const essence = Math.floor(
@@ -33,6 +37,10 @@ class Profile {
     );
     const result: RunResult = { ...run, essence, endedAt: Date.now() };
     d.essence += essence;
+    if (cheated) {
+      await this.commit();
+      return { result, newAch: [], achReward: 0 };
+    }
     d.records.totalEssence += essence;
     d.records.totalRuns++;
     d.records.totalKills += run.kills;

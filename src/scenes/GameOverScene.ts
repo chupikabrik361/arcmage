@@ -10,7 +10,7 @@ import { btn, clearUI, fmtTime, h, hex, uiRoot } from '../ui/dom';
 export class GameOverScene extends Phaser.Scene {
   constructor() { super('GameOver'); }
 
-  create(data: { result: RunResult; newAch: string[]; achReward: number }) {
+  create(data: { result: RunResult; newAch: string[]; achReward: number; cheated?: boolean }) {
     platform.setClosingConfirmation(false);
     const { result: r, newAch, achReward } = data;
     this.add.tileSprite(0, 0, this.scale.width, this.scale.height, 'floor').setOrigin(0).setAlpha(0.5);
@@ -22,6 +22,7 @@ export class GameOverScene extends Phaser.Scene {
       h('div', { class: 'stats-grid' },
         stat(fmtTime(r.time), 'время'), stat(r.kills, 'убийств'),
         stat(r.level, 'уровень'), stat(r.bosses, 'боссов')),
+      data.cheated ? h('div', { class: 'subtitle' }, 'Отладка: рекорды и достижения не засчитаны') : null,
       h('div', { class: 'essence' }, `+${r.essence} эссенции${achReward ? ` (+${achReward} за достижения)` : ''}`),
       newAch.length ? h('div', { class: 'list' }, ...newAch.map((id) => {
         const a = ACHIEVEMENTS.find((x) => x.id === id)!;
