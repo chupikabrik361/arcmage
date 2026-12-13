@@ -146,7 +146,7 @@ export class UIScene extends Phaser.Scene {
     uiRoot().append(this.modal);
   }
 
-  showLevelUp(cards: Card[], rerolls: number, onPick: (c: Card) => void, onReroll: () => Card[] | null) {
+  showLevelUp(title: string, cards: Card[], rerolls: number, onPick: (c: Card) => void, onReroll: () => Card[] | null) {
     const list = h('div', { class: 'list' });
     let left = rerolls;
     const rerollBtn = btn(`Реролл (${left})`, () => {
@@ -179,7 +179,7 @@ export class UIScene extends Phaser.Scene {
     // небольшая задержка, чтобы случайный тап джойстика не выбрал карточку
     list.style.pointerEvents = 'none';
     setTimeout(() => (list.style.pointerEvents = ''), 350);
-    this.openModal(h('div', { class: 'head' }, `Уровень ${this.game_.player.level}!`), list, rerollBtn);
+    this.openModal(h('div', { class: 'head' }, title), list, rerollBtn);
   }
 
   showPause(onResume: () => void, onQuit: () => void) {

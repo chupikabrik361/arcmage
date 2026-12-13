@@ -73,6 +73,8 @@ export class GameScene extends Phaser.Scene {
   bossIndex = 0;
   boss: Enemy | null = null;
   pendingPicks = 0;
+  /** Сколько из pendingPicks пришло из сундуков (для заголовка карточек). */
+  pendingChests = 0;
   rerolls = 0;
   revives = 0;
   choices = 3;
@@ -156,7 +158,7 @@ export class GameScene extends Phaser.Scene {
     this.telegraphs = []; this.runes = []; this.corpses = []; this.decor = [];
     this.hash = new SpatialHash(32);
     this.runTime = 0; this.kills = 0; this.coins = 0; this.bossesKilled = 0; this.threat = 0;
-    this.aliveCount = 0; this.bossIndex = 0; this.boss = null; this.pendingPicks = 0;
+    this.aliveCount = 0; this.bossIndex = 0; this.boss = null; this.pendingPicks = 0; this.pendingChests = 0;
     this.ended = false; this.god = false;
     this.pauses = new Set();
     this.spawnAcc = 0; this.swarmT = 0;
@@ -431,9 +433,12 @@ export class GameScene extends Phaser.Scene {
     platform.haptic('light');
     audio.play('levelup');
     const roll = () => rollCards(this, this.choices, profile.data.unlockedSchools);
-    this.ui.showLevelUp(roll(), this.rerolls, (card) => {
+    const fromChest = this.pendingChests > 0;
+    const title = fromChest ? 'Сундук!' : `Уровень ${this.player.level - this.pendingPicks + this.pendingChests + 1}!`;
+    this.ui.showLevelUp(title, roll(), this.rerolls, (card) => {
       this.applyCard(card);
       this.pendingPicks = Math.max(0, this.pendingPicks - 1);
+      if (fromChest) this.pendingChests = Math.max(0, this.pendingChests - 1);
       this.pauses.delete('levelup');
     }, () => {
       if (this.rerolls <= 0) return null;
@@ -1082,7 +1087,7 @@ export class GameScene extends Phaser.Scene {
       case 'coin': this.coins += g.value; break;
       case 'heart': this.heal(DROPS.heal); break;
       case 'magnet': for (const o of this.gems) if (o.active && o.kind === 'xp') o.magnet = true; break;
-      case 'chest': this.pendingPicks++; this.heal(this.player.maxHp * 0.1); break;
+      case 'chest': this.pendingPicks++; this.pendingChests++; this.heal(this.player.maxHp * 0.1); break;
     }
   }
 
