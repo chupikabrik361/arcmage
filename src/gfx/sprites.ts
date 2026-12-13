@@ -322,8 +322,8 @@ export function buildTextures(scene: Phaser.Scene) {
   const vc = vig.getContext();
   const grad = vc.createRadialGradient(vs / 2, vs / 2, vs * 0.18, vs / 2, vs / 2, vs * 0.72);
   grad.addColorStop(0, 'rgba(0,0,0,0)');
-  grad.addColorStop(0.55, 'rgba(0,0,0,0.3)');
-  grad.addColorStop(1, 'rgba(0,0,0,0.75)');
+  grad.addColorStop(0.6, 'rgba(0,0,0,0.12)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.35)');
   vc.fillStyle = grad;
   vc.fillRect(0, 0, vs, vs);
   vig.refresh();

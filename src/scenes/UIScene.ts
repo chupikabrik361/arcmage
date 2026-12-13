@@ -185,12 +185,11 @@ export class UIScene extends Phaser.Scene {
   showPause(onResume: () => void, onQuit: () => void) {
     const w = this.game_;
     const s = profile.data.settings;
-    const toggle = (label: string, key: 'damageNumbers' | 'screenShake' | 'haptics') => {
+    const toggle = (label: string, key: 'screenShake' | 'haptics') => {
       const sw = h('div', { class: 'switch' + (s[key] ? ' on' : '') });
       return h('div', { class: 'toggle', onclick: () => {
         s[key] = !s[key];
         sw.classList.toggle('on', s[key]);
-        if (key === 'damageNumbers') w.fx.numbersEnabled = s.damageNumbers;
         profile.applySettings();
         profile.commit();
       } }, label, sw);
@@ -210,7 +209,6 @@ export class UIScene extends Phaser.Scene {
     this.openModal(
       h('div', { class: 'head' }, 'Пауза'),
       btn('Продолжить', () => { this.hideOverlays(); platform.haptic('light'); onResume(); }),
-      toggle('Цифры урона', 'damageNumbers'),
       toggle('Тряска камеры', 'screenShake'),
       toggle('Вибрация', 'haptics'),
       h('div', { class: 'h2' }, 'Билд'),

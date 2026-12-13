@@ -118,12 +118,12 @@ export class GameScene extends Phaser.Scene {
     // Темнота: сильная виньетка только по земле (персонажи и телеграфы над ней остаются читаемыми)
     // и лёгкая — поверх всего мира.
     this.vignetteGround = this.add.image(0, 0, 'vignette').setOrigin(0).setScrollFactor(0).setDepth(-4).setDisplaySize(W, H);
-    this.vignetteTop = this.add.image(0, 0, 'vignette').setOrigin(0).setScrollFactor(0).setDepth(50).setDisplaySize(W, H).setAlpha(0.3);
+    this.vignetteTop = this.add.image(0, 0, 'vignette').setOrigin(0).setScrollFactor(0).setDepth(50).setDisplaySize(W, H).setAlpha(0.15);
     for (let i = 0; i < 70; i++) this.decor.push(this.add.image(0, 0, 'atlas', 'rock').setDepth(-5).setVisible(false));
     this.gUnder = this.add.graphics().setDepth(2);
     this.gOver = this.add.graphics().setDepth(30);
     this.fx = new Fx(this);
-    this.fx.numbersEnabled = profile.data.settings.damageNumbers;
+    this.fx.numbersEnabled = false; // цифры урона убраны по просьбе игрока
 
     for (let i = 0; i < MAX_ENEMIES; i++) this.enemies.push(this.makeEnemy());
     for (let i = 0; i < MAX_PROJECTILES; i++) this.projectiles.push(this.makeProjectile());
