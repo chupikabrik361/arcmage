@@ -21,18 +21,18 @@ export const BIOMES = {
 };
 export type Biome = keyof typeof BIOMES;
 
-/** Земля забега: ?biome=swamp|desert для отладки, иначе случайно. */
+/** Земля забега: пустыня (выбор пользователя); ?biome=swamp оставлен для отладки. */
 export function pickBiome(): Biome {
   const p = new URLSearchParams(location.search).get('biome');
   if (p === 'swamp' || p === 'desert') return p;
-  return Math.random() < 0.5 ? 'swamp' : 'desert';
+  return 'desert';
 }
 export const BG = 0x060608;
 
 export const C = {
   bg: BG,
-  floor: BIOMES.swamp.base,
-  floor2: BIOMES.swamp.spot,
+  floor: BIOMES.desert.base,
+  floor2: BIOMES.desert.spot,
   stone: PALETTE[1],
   gray: 0x55555f,
   light: PALETTE[2],

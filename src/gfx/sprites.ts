@@ -314,7 +314,7 @@ export function buildTextures(scene: Phaser.Scene) {
 
   // ---- земля: процедурный тайл 64×64 на каждый биом, почти однотонный, без сетки плит ----
   (Object.keys(BIOMES) as Biome[]).forEach((b) => buildFloor(scene, `floor_${b}`, b));
-  buildFloor(scene, 'floor', 'swamp'); // меню
+  buildFloor(scene, 'floor', 'desert'); // меню
 
   // ---- виньетка: радиальное затемнение к краям экрана (растягивается под размер камеры) ----
   const vs = 256;
