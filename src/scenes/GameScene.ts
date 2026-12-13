@@ -1151,10 +1151,10 @@ export class GameScene extends Phaser.Scene {
       const want = e.flashT > 0 ? 1 : e.freezeT > 0 ? 2 : e.burnT > 0 ? 3 : e.slowT > 0 ? 4 : 0;
       if (want !== e.tintCache) {
         e.tintCache = want;
-        if (want === 1) s.setTintFill(0xcfc9bd);
-        else if (want === 2) s.setTint(0x8fb4c8);
-        else if (want === 3) s.setTint(0xd08a6a);
-        else if (want === 4) s.setTint(0xa8b8c8);
+        if (want === 1) s.setTintFill(0x9a958c);
+        else if (want === 2) s.setTintFill(0x2c4756);
+        else if (want === 3) s.setTintFill(0x4a2216);
+        else if (want === 4) s.setTintFill(0x262c36);
         else s.clearTint();
       }
     }
@@ -1219,9 +1219,9 @@ export class GameScene extends Phaser.Scene {
     for (let cx = x0; cx <= x1; cx++) {
       for (let cy = y0; cy <= y1; cy++) {
         const r = mulberry((cx * 73856093) ^ (cy * 19349663));
-        if (r() > 0.18 || i >= this.decor.length) continue;
+        if (r() > 0.3 || i >= this.decor.length) continue;
         const d = this.decor[i++];
-        d.setFrame(frames[(r() * frames.length) | 0]).setPosition(cx * CELL + r() * CELL, cy * CELL + r() * CELL).setVisible(true).setAlpha(0.4);
+        d.setFrame(frames[(r() * frames.length) | 0]).setPosition(cx * CELL + r() * CELL, cy * CELL + r() * CELL).setVisible(true).setAlpha(0.8);
       }
     }
     for (; i < this.decor.length; i++) this.decor[i].setVisible(false);

@@ -14,7 +14,7 @@ export class Echo extends Spell {
 
   onTick() {
     if (!this.ghost) {
-      this.ghost = this.w.add.image(0, 0, 'atlas', 'mage').setTint(C.purple).setAlpha(0.4).setDepth(11);
+      this.ghost = this.w.add.image(0, 0, 'atlas', 'mage').setTintFill(C.purple).setAlpha(0.3).setDepth(11);
     }
     const pos = this.w.historyAt(this.delay());
     this.ghost.setPosition(Math.round(pos.x), Math.round(pos.y));

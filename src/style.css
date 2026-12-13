@@ -4,7 +4,7 @@
   --safe-left: max(env(safe-area-inset-left, 0px), var(--tg-safe-left, 0px));
   --safe-right: max(env(safe-area-inset-right, 0px), var(--tg-safe-right, 0px));
   --font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
-  --gold: #b6964c;
+  --gold: #c19a4c;
   --blood: #962637;
   --ice: #6ea3bd;
   --bg: #060609;
