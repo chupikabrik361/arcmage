@@ -1,8 +1,14 @@
 import { C } from '../../gfx/palette';
 import type { FlameTrail } from './flame_trail';
-import { Spell } from './Spell';
+import type { Enemy } from '../types';
+import { Spell, type KillInfo } from './Spell';
 
 export class BloodLance extends Spell {
+  /** Кровь павших возвращается: каждое убийство магией крови немного лечит. Так школа живёт на убийствах, а не тает. */
+  onKill(_e: Enemy, info: KillInfo) {
+    if (info.school === 'blood') this.w.heal(this.s('drink'), true);
+  }
+
   cast(x: number, y: number, m: number) {
     const targets = this.w.nearestN(x, y, 250, this.count());
     if (!targets.length) return false;

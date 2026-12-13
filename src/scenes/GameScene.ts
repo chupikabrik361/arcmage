@@ -83,6 +83,11 @@ export class GameScene extends Phaser.Scene {
   choices = 3;
   ended = false;
   god = false;
+  /** В забеге использовалась отладочная панель: рекорды и достижения не засчитываются. */
+  cheated = false;
+  /** Статистика для отладки и балансных тестов: полезный урон по врагам и урон, полученный магом. */
+  dmgDealt = 0;
+  dmgTaken = 0;
 
   pauses = new Set<string>();
   private spawnAcc = 0;
@@ -167,7 +172,7 @@ export class GameScene extends Phaser.Scene {
     this.hash = new SpatialHash(32);
     this.runTime = 0; this.kills = 0; this.coins = 0; this.bossesKilled = 0; this.threat = 0;
     this.aliveCount = 0; this.bossIndex = 0; this.boss = null; this.pendingPicks = 0; this.pendingChests = 0;
-    this.ended = false; this.god = false;
+    this.ended = false; this.god = false; this.cheated = false; this.dmgDealt = 0; this.dmgTaken = 0;
     this.pauses = new Set();
     this.spawnAcc = 0; this.swarmT = 0;
     this.nextElite = DIFFICULTY.eliteEvery; this.nextBoss = DIFFICULTY.bossEvery;
@@ -294,7 +299,7 @@ export class GameScene extends Phaser.Scene {
 
   damagePlayer(amount: number) {
     const p = this.player;
-    if (p.invuln > 0 || this.ended || this.god || amount <= 0) return;
+    if (p.invuln > 0 || this.ended || amount <= 0) return;
     if (p.shield > 0) {
       const ab = Math.min(p.shield, amount);
       p.shield -= ab; amount -= ab;
@@ -304,6 +309,8 @@ export class GameScene extends Phaser.Scene {
       }
       if (amount <= 0) { p.invuln = 0.2; return; }
     }
+    this.dmgTaken += amount;
+    if (this.god) { p.invuln = PLAYER_BASE.iframes; return; }
     p.hp -= amount;
     p.invuln = PLAYER_BASE.iframes;
     p.hurtT = 0.12;
@@ -355,10 +362,10 @@ export class GameScene extends Phaser.Scene {
       coins: this.coins,
       build: this.spells.map((s) => ({ id: s.id, level: s.level })),
       evolutions: [...this.evolutions],
-    });
+    }, this.cheated);
     this.ui.hideOverlays();
     this.scene.stop('UI');
-    this.scene.start('GameOver', { result, newAch, achReward });
+    this.scene.start('GameOver', { result, newAch, achReward, cheated: this.cheated });
   }
 
   // ───────────────────────── статы, заклинания, пассивки ─────────────────────────
@@ -543,6 +550,7 @@ export class GameScene extends Phaser.Scene {
     if (e.witherT > 0) d *= 1 + e.witherAmp;
     let crit = false;
     if (!opts?.dot && Math.random() < 0.05 + this.stats.luck * 0.25) { d *= 2; crit = true; }
+    if (school) this.dmgDealt += Math.min(d, Math.max(0, e.hp)); // взрывы огнебесов (school = null) не считаем
     e.hp -= d;
     e.flashT = 0.06;
     if (!opts?.dot) this.fx.number(e.x, e.y - e.r, d, crit ? C.amber : C.white, crit);

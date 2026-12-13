@@ -42,6 +42,13 @@ Mini App должна открываться по **HTTPS**.
   Адрес будет `https://<user>.github.io/<repo>/`.
 - **Vercel / Netlify**: команда сборки `npm run build`, папка `dist`. Больше ничего настраивать не нужно.
 
+## Проверка баланса
+
+Нужен Playwright (`npm i -D playwright`). Запусти `npm run build && npm run preview -- --port 4173`, потом:
+
+- `node scripts/balance.cjs` — урон в секунду каждого заклинания, пассивки школы и эволюции в одинаковых условиях;
+- `node scripts/survival.cjs pyro,cryo 8` — честные автозабеги без читов, сколько бот прожил за каждую школу.
+
 ## Подключение к боту
 
 1. В [@BotFather](https://t.me/BotFather) создай бота: `/newbot`.

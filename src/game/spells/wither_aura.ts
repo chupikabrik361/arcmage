@@ -18,7 +18,7 @@ export class WitherAura extends Spell {
       e.witherT = 0.5;
       e.witherAmp = this.s('amp');
       this.w.slow(e, this.s('slow'), 0.4);
-      this.w.hit(e, this.s('dps') * 0.25, 'necro', { dot: true, lsMul: this.flags.feast ? 3 : 1 });
+      this.w.hit(e, this.s('dps') * 0.25 * (this.flags.feast ? 1.5 : 1), 'necro', { dot: true, lsMul: this.flags.feast ? 3 : 1 });
     }
   }
 
