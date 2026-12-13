@@ -5,7 +5,7 @@ import { EVOLUTIONS } from '../data/evolutions';
 import { PASSIVE_BY_ID, type StatKey } from '../data/passives';
 import { SCHOOLS, type School } from '../data/schools';
 import { SPELL_BY_ID } from '../data/spells';
-import { C } from '../gfx/palette';
+import { C, BIOMES, pickBiome, type Biome } from '../gfx/palette';
 import { mulberry } from '../gfx/sprites';
 import { joy } from '../game/controls';
 import { think } from '../game/EnemyAI';
@@ -64,6 +64,7 @@ export class GameScene extends Phaser.Scene {
   gUnder!: Phaser.GameObjects.Graphics;
   gOver!: Phaser.GameObjects.Graphics;
   floor!: Phaser.GameObjects.TileSprite;
+  biome: Biome = 'swamp';
   decor: Phaser.GameObjects.Image[] = [];
 
   runTime = 0;
@@ -112,7 +113,8 @@ export class GameScene extends Phaser.Scene {
     this.resetState(data.school || 'pyro');
     const W = this.scale.width, H = this.scale.height;
 
-    this.floor = this.add.tileSprite(0, 0, W, H, 'floor').setOrigin(0).setScrollFactor(0).setDepth(-10);
+    this.biome = pickBiome();
+    this.floor = this.add.tileSprite(0, 0, W, H, `floor_${this.biome}`).setOrigin(0).setScrollFactor(0).setDepth(-10);
     // Темнота: сильная виньетка только по земле (персонажи и телеграфы над ней остаются читаемыми)
     // и лёгкая — поверх всего мира.
     this.vignetteGround = this.add.image(0, 0, 'vignette').setOrigin(0).setScrollFactor(0).setDepth(-4).setDisplaySize(W, H);
@@ -1221,7 +1223,7 @@ export class GameScene extends Phaser.Scene {
         const r = mulberry((cx * 73856093) ^ (cy * 19349663));
         if (r() > 0.3 || i >= this.decor.length) continue;
         const d = this.decor[i++];
-        d.setFrame(frames[(r() * frames.length) | 0]).setPosition(cx * CELL + r() * CELL, cy * CELL + r() * CELL).setVisible(true).setAlpha(0.8);
+        d.setFrame(frames[(r() * frames.length) | 0]).setPosition(cx * CELL + r() * CELL, cy * CELL + r() * CELL).setVisible(true).setAlpha(0.8).setTint(BIOMES[this.biome].decor);
       }
     }
     for (; i < this.decor.length; i++) this.decor[i].setVisible(false);

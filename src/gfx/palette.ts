@@ -20,18 +20,19 @@ export const BIOMES = {
   desert: { base: 0x5c4e37, spot: 0x66573d, dark: 0x51442f, decor: 0x3f3524 },
 };
 export type Biome = keyof typeof BIOMES;
-const biomeParam = new URLSearchParams(location.search).get('biome');
-export const BIOME: Biome = biomeParam === 'desert' ? 'desert' : 'swamp';
-export const FLOOR = BIOMES[BIOME].base;
-export const FLOOR_SPOT = BIOMES[BIOME].spot;
-export const FLOOR_DARK = BIOMES[BIOME].dark;
-export const DECOR = BIOMES[BIOME].decor;
+
+/** Земля забега: ?biome=swamp|desert для отладки, иначе случайно. */
+export function pickBiome(): Biome {
+  const p = new URLSearchParams(location.search).get('biome');
+  if (p === 'swamp' || p === 'desert') return p;
+  return Math.random() < 0.5 ? 'swamp' : 'desert';
+}
 export const BG = 0x060608;
 
 export const C = {
   bg: BG,
-  floor: FLOOR,
-  floor2: FLOOR_SPOT,
+  floor: BIOMES.swamp.base,
+  floor2: BIOMES.swamp.spot,
   stone: PALETTE[1],
   gray: 0x55555f,
   light: PALETTE[2],

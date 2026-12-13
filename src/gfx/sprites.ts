@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { DECOR, FLOOR, FLOOR_DARK, FLOOR_SPOT, colorOf } from './palette';
+import { BIOMES, type Biome, colorOf } from './palette';
 import { T_HD } from './sprites_hd';
 
 /**
@@ -304,7 +304,7 @@ export function buildTextures(scene: Phaser.Scene) {
       for (let rx = 0; rx < row.length; rx++) {
         const ch = row[rx];
         if (ch === '.') continue;
-        ctx.fillStyle = hex(e.decor ? DECOR : colorOf(ch));
+        ctx.fillStyle = hex(e.decor ? 0xffffff : colorOf(ch)); // декор перекрашивается tint'ом под биом
         ctx.fillRect(p.x + rx * e.px, p.y + ry * e.px, e.px, e.px);
       }
     });
@@ -312,17 +312,9 @@ export function buildTextures(scene: Phaser.Scene) {
   }
   tex.refresh();
 
-  // ---- пол: процедурный тайл 64×64 — почти однотонный, редкие пятна, без сетки плит ----
-  const floor = scene.textures.createCanvas('floor', 64, 64)!;
-  const fc = floor.getContext();
-  fc.fillStyle = hex(FLOOR);
-  fc.fillRect(0, 0, 64, 64);
-  const rnd = mulberry(1337);
-  for (let i = 0; i < 40; i++) {
-    fc.fillStyle = hex(rnd() < 0.5 ? FLOOR_SPOT : FLOOR_DARK);
-    fc.fillRect(Math.floor(rnd() * 32) * 2, Math.floor(rnd() * 32) * 2, 2, 2);
-  }
-  floor.refresh();
+  // ---- земля: процедурный тайл 64×64 на каждый биом, почти однотонный, без сетки плит ----
+  (Object.keys(BIOMES) as Biome[]).forEach((b) => buildFloor(scene, `floor_${b}`, b));
+  buildFloor(scene, 'floor', 'swamp'); // меню
 
   // ---- виньетка: радиальное затемнение к краям экрана (растягивается под размер камеры) ----
   const vs = 256;
@@ -358,6 +350,20 @@ export function buildTextures(scene: Phaser.Scene) {
     spacing: { x: 0, y: 0 }, offset: { x: 0, y: 0 }, lineSpacing: 0,
   };
   scene.cache.bitmapFont.add(FONT_KEY, Phaser.GameObjects.RetroFont.Parse(scene, cfg as unknown as Phaser.Types.GameObjects.BitmapText.RetroFontConfig));
+}
+
+function buildFloor(scene: Phaser.Scene, key: string, biome: Biome) {
+  const c = BIOMES[biome];
+  const floor = scene.textures.createCanvas(key, 64, 64)!;
+  const fc = floor.getContext();
+  fc.fillStyle = hex(c.base);
+  fc.fillRect(0, 0, 64, 64);
+  const rnd = mulberry(1337);
+  for (let i = 0; i < 40; i++) {
+    fc.fillStyle = hex(rnd() < 0.5 ? c.spot : c.dark);
+    fc.fillRect(Math.floor(rnd() * 32) * 2, Math.floor(rnd() * 32) * 2, 2, 2);
+  }
+  floor.refresh();
 }
 
 /** Блик по краю силуэта: пиксели силуэта (0) на верхней и боковых границах красятся в контурный цвет (1). */
