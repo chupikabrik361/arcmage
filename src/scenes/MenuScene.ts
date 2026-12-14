@@ -127,7 +127,7 @@ export class MenuScene extends Phaser.Scene {
             open ? h('div', { class: 'hint' }, '✓') : btn(`✦${sc.unlockCost}`, () => this.unlock(id), 'btn small' + (d.essence < sc.unlockCost ? ' secondary' : '')));
         }));
         root.append(h('div', { class: 'screen' }, h('div', { class: 'h2' }, 'Школы магии'),
-          h('div', { class: 'hint' }, 'Открытые школы дают заклинания в забеге, даже если стартуешь другой школой. Эволюции требуют двух школ.'),
+          h('div', { class: 'hint' }, 'Открытые школы дают заклинания в забеге, даже если стартуешь другой школой. Эволюции требуют двух школ, а верность одной школе даёт мастерство.'),
           ess, list, back()));
         break;
       }

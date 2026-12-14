@@ -299,6 +299,17 @@ export class GameScene extends Phaser.Scene {
     p.hp = Math.max(1, p.hp - n);
   }
 
+  /** Удар по магу отбрасывает ближних врагов: стоящего мага не зажимают намертво. */
+  repelPulse() {
+    const p = this.player, R = PLAYER_BASE.repelR, F = PLAYER_BASE.repelForce;
+    for (const e of this.query(p.x, p.y, R)) {
+      if (e.boss) continue;
+      const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1;
+      e.knockX += (dx / d) * F; e.knockY += (dy / d) * F;
+    }
+    this.fx.ring(p.x, p.y, 4, R, C.white, 0.2, 1, 0.15);
+  }
+
   damagePlayer(amount: number) {
     const p = this.player;
     if (p.invuln > 0 || this.ended || amount <= 0) return;
@@ -312,6 +323,7 @@ export class GameScene extends Phaser.Scene {
       if (amount <= 0) { p.invuln = 0.2; return; }
     }
     this.dmgTaken += amount;
+    this.repelPulse();
     if (this.god) { p.invuln = PLAYER_BASE.iframes; return; }
     p.hp -= amount;
     p.invuln = PLAYER_BASE.iframes;

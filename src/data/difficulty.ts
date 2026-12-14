@@ -6,7 +6,7 @@ const m = (t: number) => t / 60;
 
 export const DIFFICULTY = {
   /** Сколько врагов должно быть живо одновременно (спавнер добирает до этого числа). */
-  targetAlive: (t: number, threat: number) => Math.min(380, Math.floor((14 + 9 * m(t) + 0.6 * m(t) ** 2) * (1 + 0.15 * threat))),
+  targetAlive: (t: number, threat: number) => Math.min(380, Math.floor((12 + 7 * m(t) + 0.7 * m(t) ** 2) * (1 + 0.15 * threat))),
   /** Сколько врагов максимум спавним в секунду. */
   spawnPerSec: (t: number, threat: number) => (3 + 1.6 * m(t)) * (1 + 0.15 * threat),
   hpMul: (t: number, threat: number) => (1 + 0.12 * m(t) + 0.018 * m(t) ** 2) * (1 + 0.3 * threat),
@@ -32,6 +32,9 @@ export const PLAYER_BASE = {
   choices: 3,
   /** Маг растёт сам по себе: каждый уровень после первого даёт столько урона ко всем заклинаниям. */
   dmgPerLevel: 0.04,
+  /** Когда мага ударили, враги ближе repelR отлетают (сила repelForce). */
+  repelR: 34,
+  repelForce: 170,
 };
 
 /**
