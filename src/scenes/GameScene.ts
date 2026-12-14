@@ -1,3 +1,5 @@
+import { RES } from '../gfx/render';
+import { CHAR_FRAMES, CHAR_SCALE } from '../gfx/characters';
 import Phaser from 'phaser';
 import { DIFFICULTY, DROPS, PLAYER_BASE } from '../data/difficulty';
 import { BOSS_ORDER, ELITE, ELITE_MODS, ENEMIES, type EliteMod } from '../data/enemies';
@@ -37,6 +39,9 @@ export interface ShootOpts {
 
 interface HitOpts { dot?: boolean; lsMul?: number; }
 interface HistEntry { x: number; y: number; hp: number; flip: boolean; }
+
+/** Летающие и парящие анимируются и на месте. */
+const ALWAYS_ANIM = new Set(['bat', 'boss_queen', 'boss_lich', 'bomber', 'slime', 'slime_small']);
 
 export class GameScene extends Phaser.Scene {
   player!: PlayerState;
@@ -122,8 +127,10 @@ export class GameScene extends Phaser.Scene {
     this.floor = this.add.tileSprite(0, 0, W, H, `floor_${this.biome}`).setOrigin(0).setScrollFactor(0).setDepth(-10);
     // Темнота: сильная виньетка только по земле (персонажи и телеграфы над ней остаются читаемыми)
     // и лёгкая — поверх всего мира.
-    this.vignetteGround = this.add.image(0, 0, 'vignette').setOrigin(0).setScrollFactor(0).setDepth(-4).setDisplaySize(W, H);
-    this.vignetteTop = this.add.image(0, 0, 'vignette').setOrigin(0).setScrollFactor(0).setDepth(50).setDisplaySize(W, H).setAlpha(0.15);
+    this.vignetteGround = this.add.image(0, 0, 'vignette').setScrollFactor(0).setDepth(-4);
+    this.vignetteTop = this.add.image(0, 0, 'vignette').setScrollFactor(0).setDepth(50).setAlpha(0.15);
+    this.cameras.main.setZoom(RES);
+    this.fitOverlays();
     for (let i = 0; i < 70; i++) this.decor.push(this.add.image(0, 0, 'atlas', 'rock').setDepth(-5).setVisible(false));
     this.gUnder = this.add.graphics().setDepth(2);
     this.gOver = this.add.graphics().setDepth(30);
@@ -133,9 +140,9 @@ export class GameScene extends Phaser.Scene {
     for (let i = 0; i < MAX_ENEMIES; i++) this.enemies.push(this.makeEnemy());
     for (let i = 0; i < MAX_PROJECTILES; i++) this.projectiles.push(this.makeProjectile());
     for (let i = 0; i < MAX_GEMS; i++) this.gems.push({ active: false, sprite: this.add.image(0, 0, 'atlas', 'gem').setDepth(5).setVisible(false), x: 0, y: 0, value: 0, kind: 'xp', magnet: false, v: 0 });
-    for (let i = 0; i < MAX_ALLIES; i++) this.allies.push({ active: false, kind: 'skeleton', sprite: this.add.image(0, 0, 'atlas', 'skeleton').setDepth(11).setVisible(false), x: 0, y: 0, r: 5, hp: 0, maxHp: 0, dmg: 0, life: 0, atkT: 0, hurtT: 0, flaming: false });
+    for (let i = 0; i < MAX_ALLIES; i++) this.allies.push({ active: false, kind: 'skeleton', sprite: this.add.image(0, 0, 'chars', 'skeleton_0').setScale(CHAR_SCALE).setDepth(11).setVisible(false), x: 0, y: 0, r: 5, hp: 0, maxHp: 0, dmg: 0, life: 0, atkT: 0, hurtT: 0, flaming: false });
 
-    this.playerSprite = this.add.image(0, 0, 'atlas', 'mage').setDepth(12);
+    this.playerSprite = this.add.image(0, 0, 'chars', 'mage_0').setScale(CHAR_SCALE).setDepth(12);
     this.cameras.main.centerOn(0, 0);
 
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,ESC,P') as Record<string, Phaser.Input.Keyboard.Key>;
@@ -195,8 +202,19 @@ export class GameScene extends Phaser.Scene {
     const W = this.scale.width, H = this.scale.height;
     this.cameras.main.setSize(W, H);
     this.floor.setSize(W, H);
-    this.vignetteGround.setDisplaySize(W, H);
-    this.vignetteTop.setDisplaySize(W, H);
+    this.fitOverlays();
+  }
+
+  /** Экранные слои (scrollFactor 0) под увеличенной камерой: центр экрана, размер экрана в мировых пикселях. */
+  private fitOverlays() {
+    const W = this.scale.width, H = this.scale.height;
+    for (const v of [this.vignetteGround, this.vignetteTop]) v.setPosition(W / 2, H / 2).setDisplaySize(W / RES, H / RES);
+  }
+
+  /** Кадр анимации персонажа: меняем только когда он действительно сменился. */
+  private animate(s: Phaser.GameObjects.Image, key: string, step: number) {
+    const name = `${key}_${((step % CHAR_FRAMES) + CHAR_FRAMES) % CHAR_FRAMES}`;
+    if (s.frame.name !== name) s.setFrame(name, false, false);
   }
 
   get paused() { return this.pauses.size > 0; }
@@ -658,7 +676,7 @@ export class GameScene extends Phaser.Scene {
 
   private makeEnemy(): Enemy {
     return {
-      id: 0, active: false, def: ENEMIES.zombie, sprite: this.add.image(0, 0, 'atlas', 'zombie').setDepth(10).setVisible(false),
+      id: 0, active: false, def: ENEMIES.zombie, sprite: this.add.image(0, 0, 'chars', 'zombie_0').setScale(CHAR_SCALE).setDepth(10).setVisible(false),
       x: 0, y: 0, vx: 0, vy: 0, r: 6, hp: 1, maxHp: 1, speed: 0, dmg: 0, xp: 0,
       slowT: 0, slowMul: 1, freezeT: 0, burnT: 0, burnDps: 0, burnTick: 0, witherT: 0, witherAmp: 0,
       timeSlowT: 0, timeSlowMul: 1, pullT: 0, pullX: 0, pullY: 0, pullF: 0, flashT: 0, tintCache: -1,
@@ -700,13 +718,13 @@ export class GameScene extends Phaser.Scene {
       e.speed = def.speed;
       e.st = 2;
     }
-    e.sprite.setFrame(def.sprite).setScale(scale).setVisible(true).clearTint().setPosition(x, y).setDepth(e.boss ? 13 : 10);
+    e.sprite.setFrame(def.sprite + '_0').setScale(scale * CHAR_SCALE).setVisible(true).clearTint().setPosition(x, y).setDepth(e.boss ? 13 : 10);
     this.aliveCount++;
     return e;
   }
 
   private spawnRadius() {
-    const W = this.scale.width, H = this.scale.height;
+    const W = this.scale.width / RES, H = this.scale.height / RES;
     return Math.hypot(W / 2, H / 2) + 20;
   }
 
@@ -851,7 +869,7 @@ export class GameScene extends Phaser.Scene {
     a.active = true; a.kind = kind; a.x = x; a.y = y;
     a.r = kind === 'golem' ? 9 : 5;
     a.hp = a.maxHp = hp; a.dmg = dmg; a.life = life; a.atkT = 0.3; a.hurtT = 0; a.flaming = false;
-    a.sprite.setFrame(kind).setVisible(true).clearTint().setAlpha(1);
+    a.sprite.setFrame(kind + '_0').setVisible(true).clearTint().setAlpha(1);
     return a;
   }
 
@@ -909,7 +927,8 @@ export class GameScene extends Phaser.Scene {
         }
       }
       if (a.flaming && Math.random() < dt * 10) this.fx.trail(a.x + (Math.random() - 0.5) * 6, a.y - 4, C.fire, 0, -30, 0.3);
-      a.sprite.setPosition(Math.round(a.x), Math.round(a.y));
+      a.sprite.setPosition(Math.round(a.x * RES) / RES, Math.round(a.y * RES) / RES);
+      this.animate(a.sprite, a.kind, Math.floor(this.runTime * 7 + a.x * 0.13));
       a.sprite.setTint(a.flaming ? 0xd09070 : 0xffffff);
     }
   }
@@ -1136,7 +1155,7 @@ export class GameScene extends Phaser.Scene {
   /** Приглушённая вспышка: полупрозрачный слой цвета, а не полноэкранный засвет камеры. */
   flash(color: number) {
     const cam = this.cameras.main;
-    const r = this.add.rectangle(0, 0, cam.width, cam.height, color, 0.18).setOrigin(0).setScrollFactor(0).setDepth(55);
+    const r = this.add.rectangle(cam.width / 2, cam.height / 2, cam.width / RES, cam.height / RES, color, 0.18).setScrollFactor(0).setDepth(55);
     this.tweens.add({ targets: r, alpha: 0, duration: 220, onComplete: () => r.destroy() });
   }
 
@@ -1152,8 +1171,8 @@ export class GameScene extends Phaser.Scene {
     // игрок
     const ps = this.playerSprite;
     // шаг: маг слегка подпрыгивает при ходьбе
-    const pBob = p.moving ? -Math.round(Math.abs(Math.sin(this.runTime * 11))) : 0;
-    ps.setPosition(Math.round(p.x), Math.round(p.y) + pBob);
+    ps.setPosition(Math.round(p.x * RES) / RES, Math.round(p.y * RES) / RES);
+    this.animate(ps, 'mage', p.moving ? Math.floor(this.runTime * 8) : 0);
     if (p.moving) ps.setFlipX(p.dirX < 0);
     if (p.hurtT > 0) ps.setTintFill(C.danger);
     else ps.clearTint();
@@ -1165,8 +1184,10 @@ export class GameScene extends Phaser.Scene {
       const s = e.sprite;
       // шаг: враги покачиваются при движении (боссы — тяжелее и медленнее)
       const sp = Math.abs(e.vx) + Math.abs(e.vy);
-      const bob = sp > 4 && e.freezeT <= 0 ? -Math.round(Math.abs(Math.sin(this.runTime * (e.boss ? 5 : 9) + e.id)) * (e.boss ? 2 : 1)) : 0;
-      s.setPosition(Math.round(e.x), Math.round(e.y) + bob);
+      const always = ALWAYS_ANIM.has(e.def.sprite);
+      const rate = e.boss ? 5 : e.def.sprite === 'bat' ? 12 : 7;
+      this.animate(s, e.def.sprite, e.freezeT > 0 || (!always && sp <= 4) ? 0 : Math.floor(this.runTime * rate + e.id * 0.37));
+      s.setPosition(Math.round(e.x * RES) / RES, Math.round(e.y * RES) / RES);
       if (e.vx < -1) s.setFlipX(true); else if (e.vx > 1) s.setFlipX(false);
       const want = e.flashT > 0 ? 1 : e.freezeT > 0 ? 2 : e.burnT > 0 ? 3 : e.slowT > 0 ? 4 : 0;
       if (want !== e.tintCache) {
@@ -1237,8 +1258,9 @@ export class GameScene extends Phaser.Scene {
   private updateDecor() {
     const cam = this.cameras.main;
     const CELL = 72;
-    const x0 = Math.floor(cam.scrollX / CELL) - 1, x1 = Math.floor((cam.scrollX + cam.width) / CELL) + 1;
-    const y0 = Math.floor(cam.scrollY / CELL) - 1, y1 = Math.floor((cam.scrollY + cam.height) / CELL) + 1;
+    const v = cam.worldView;
+    const x0 = Math.floor(v.x / CELL) - 1, x1 = Math.floor((v.x + v.width) / CELL) + 1;
+    const y0 = Math.floor(v.y / CELL) - 1, y1 = Math.floor((v.y + v.height) / CELL) + 1;
     let i = 0;
     const frames = ['rock', 'rock2', 'tuft', 'tuft', 'grass', 'bones', 'crack', 'crack', 'tuft', 'rock2'];
     const big = ['tree', 'cactus', 'skull_big', 'rock_big', 'rock_big', 'cactus'];

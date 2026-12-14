@@ -1,3 +1,4 @@
+import { RES } from '../gfx/render';
 import Phaser from 'phaser';
 import { SCHOOLS } from '../data/schools';
 import { EVOLUTIONS } from '../data/evolutions';
@@ -9,7 +10,7 @@ import { audio } from '../audio';
 import { btn, fmtTime, h, hex, uiRoot } from '../ui/dom';
 import type { GameScene } from './GameScene';
 
-const JOY_R = 34;
+const JOY_R = 34 * RES;
 
 /** Оверлей поверх игры: HUD (DOM), плавающий джойстик (Phaser), карточки уровня, пауза. */
 export class UIScene extends Phaser.Scene {
@@ -50,7 +51,7 @@ export class UIScene extends Phaser.Scene {
       }
       this.kx = p.x; this.ky = p.y;
       const m = Math.hypot(dx, dy);
-      if (m < 4) { joy.x = 0; joy.y = 0; } else { joy.x = dx / JOY_R; joy.y = dy / JOY_R; }
+      if (m < 4 * RES) { joy.x = 0; joy.y = 0; } else { joy.x = dx / JOY_R; joy.y = dy / JOY_R; }
     });
     const release = (p: Phaser.Input.Pointer) => {
       if (p.id !== this.joyId) return;
@@ -112,8 +113,8 @@ export class UIScene extends Phaser.Scene {
     this.g.clear();
     if (this.joyId !== -1) {
       this.g.fillStyle(0xffffff, 0.08); this.g.fillCircle(this.bx, this.by, JOY_R);
-      this.g.lineStyle(2, 0xffffff, 0.25); this.g.strokeCircle(this.bx, this.by, JOY_R);
-      this.g.fillStyle(0xffffff, 0.35); this.g.fillCircle(this.kx, this.ky, 12);
+      this.g.lineStyle(2 * RES, 0xffffff, 0.25); this.g.strokeCircle(this.bx, this.by, JOY_R);
+      this.g.fillStyle(0xffffff, 0.35); this.g.fillCircle(this.kx, this.ky, 12 * RES);
     }
   }
 

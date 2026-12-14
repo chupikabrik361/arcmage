@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { BIOMES, type Biome, colorOf } from './palette';
-import { T_HD } from './sprites_hd';
 import { T_EXTRA } from './sprites_extra';
 
 /**
@@ -276,14 +275,15 @@ export const FONT_KEY = 'digits';
 function hex(c: number) { return '#' + c.toString(16).padStart(6, '0'); }
 
 /** Декор земли рисуется тёмным оттенком текущей земли. */
+/** Персонажи рисуются в characters.ts; старые шаблоны в атлас не попадают. */
+const CHARACTER_KEYS: Record<string, true> = Object.fromEntries(['mage', 'zombie', 'bat', 'tank', 'shooter', 'charger', 'slime', 'slime_small', 'summoner', 'bomber', 'shield', 'skeleton', 'golem', 'boss_colossus', 'boss_queen', 'boss_lich'].map((k) => [k, true]));
 const DECOR_KEYS = new Set(['rock', 'rock2', 'grass', 'bones', 'crack', 'tree', 'cactus', 'skull_big', 'rock_big', 'tuft']);
 
 export function buildTextures(scene: Phaser.Scene) {
   // ---- атлас спрайтов ----
   // персонажи — в двойном разрешении (px = 1), предметы и эффекты — крупным пикселем (px = PX)
   const entries = [
-    ...Object.entries(T).filter(([k]) => !(k in T_HD) && !(k in T_EXTRA)).map(([k, rows]) => ({ k, rows, px: PX, decor: DECOR_KEYS.has(k) })),
-    ...Object.entries(T_HD).map(([k, rows]) => ({ k, rows, px: 1, decor: false })),
+    ...Object.entries(T).filter(([k]) => !(k in CHARACTER_KEYS) && !(k in T_EXTRA)).map(([k, rows]) => ({ k, rows, px: PX, decor: DECOR_KEYS.has(k) })),
     ...Object.entries(T_EXTRA).map(([k, rows]) => ({ k, rows, px: 1, decor: DECOR_KEYS.has(k) })),
   ].map((e) => ({ ...e, w: Math.max(...e.rows.map((r) => r.length)), h: e.rows.length }));
   const pad = 1;

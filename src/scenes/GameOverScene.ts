@@ -1,3 +1,4 @@
+import { RES } from '../gfx/render';
 import Phaser from 'phaser';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { EVOLUTIONS } from '../data/evolutions';
@@ -14,8 +15,8 @@ export class GameOverScene extends Phaser.Scene {
     platform.setClosingConfirmation(false);
     const { result: r, newAch, achReward } = data;
     const W = this.scale.width, H = this.scale.height;
-    this.add.tileSprite(0, 0, W, H, 'floor').setOrigin(0).setAlpha(0.6);
-    this.add.image(W * 0.5, H * 0.9, 'atlas', 'skull_big').setScale(3).setTint(0x2a2419).setAlpha(0.8);
+    this.add.tileSprite(0, 0, W, H, 'floor').setOrigin(0).setTileScale(RES).setAlpha(0.6);
+    this.add.image(W * 0.5, H * 0.9, 'atlas', 'skull_big').setScale(3 * RES).setTint(0x2a2419).setAlpha(0.8);
     this.add.image(0, 0, 'vignette').setOrigin(0).setDisplaySize(W, H);
     clearUI();
     const stat = (v: string | number, l: string) => h('div', { class: 'stat' }, h('b', null, String(v)), h('span', null, l));
