@@ -122,8 +122,12 @@ export class Fx {
     }
     for (const b of this.bolts) {
       const a = 1 - b.t / b.dur;
-      // без ореола: одна тонкая линия цвета заклинания
-      g.lineStyle(Math.max(1, b.width - 1), b.color, a * 0.9);
+      // без ореола: линия цвета заклинания и тонкая светлая жила внутри
+      g.lineStyle(Math.max(2, b.width), b.color, a * 0.9);
+      g.beginPath(); g.moveTo(b.pts[0], b.pts[1]);
+      for (let i = 2; i < b.pts.length; i += 2) g.lineTo(b.pts[i], b.pts[i + 1]);
+      g.strokePath();
+      g.lineStyle(1, 0xd8d2c6, a * 0.8);
       g.beginPath(); g.moveTo(b.pts[0], b.pts[1]);
       for (let i = 2; i < b.pts.length; i += 2) g.lineTo(b.pts[i], b.pts[i + 1]);
       g.strokePath();

@@ -1,3 +1,4 @@
+import { BIOMES } from '../gfx/palette';
 import Phaser from 'phaser';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { META_UPGRADES } from '../data/meta';
@@ -13,6 +14,8 @@ type Screen = 'main' | 'play' | 'shop' | 'schools' | 'ach' | 'records' | 'settin
 
 export class MenuScene extends Phaser.Scene {
   private floor!: Phaser.GameObjects.TileSprite;
+  private vignette!: Phaser.GameObjects.Image;
+  private props: { img: Phaser.GameObjects.Image; fx: number; fy: number; ph: number }[] = [];
   private mage!: Phaser.GameObjects.Image;
   private t = 0;
 
@@ -22,7 +25,17 @@ export class MenuScene extends Phaser.Scene {
     platform.setClosingConfirmation(false);
     const W = this.scale.width, H = this.scale.height;
     this.floor = this.add.tileSprite(0, 0, W, H, 'floor').setOrigin(0);
-    this.mage = this.add.image(W / 2, H * 0.78, 'atlas', 'mage').setScale(2);
+    // декор и силуэты врагов, притаившиеся по краям тьмы
+    this.props = [
+      ['cactus', 0.12, 0.2, 1], ['tree', 0.86, 0.32, 1], ['rock_big', 0.2, 0.9, 1], ['skull_big', 0.75, 0.93, 1],
+      ['zombie', 0.1, 0.62, 2], ['shooter', 0.9, 0.6, 2], ['bat', 0.78, 0.14, 2], ['tank', 0.14, 0.42, 2],
+    ].map(([f, fx, fy, kind]) => {
+      const img = this.add.image(W * (fx as number), H * (fy as number), 'atlas', f as string).setScale(2);
+      if (kind === 1) img.setTint(BIOMES.desert.decor).setAlpha(0.7); else img.setFlipX((fx as number) > 0.5);
+      return { img, fx: fx as number, fy: fy as number, ph: Math.random() * 6 };
+    });
+    this.vignette = this.add.image(0, 0, 'vignette').setOrigin(0).setDisplaySize(W, H);
+    this.mage = this.add.image(W / 2, H * 0.8, 'atlas', 'mage').setScale(3);
     this.scale.on('resize', this.onResize, this);
     this.events.once('shutdown', () => { this.scale.off('resize', this.onResize, this); clearUI(); });
     this.show('main');
@@ -33,13 +46,16 @@ export class MenuScene extends Phaser.Scene {
     const W = this.scale.width, H = this.scale.height;
     this.cameras.main.setSize(W, H);
     this.floor.setSize(W, H);
-    this.mage.setPosition(W / 2, H * 0.78);
+    this.vignette.setDisplaySize(W, H);
+    for (const p of this.props) p.img.setPosition(W * p.fx, H * p.fy);
+    this.mage.setPosition(W / 2, H * 0.8);
   }
 
   update(_: number, dt: number) {
     this.t += dt / 1000;
-    this.floor.setTilePosition(this.t * 12, this.t * 20);
-    this.mage.y = this.scale.height * 0.78 + Math.sin(this.t * 2) * 3;
+    this.floor.setTilePosition(this.t * 4, this.t * 2);
+    this.mage.y = Math.round(this.scale.height * 0.8 + Math.sin(this.t * 1.5) * 2);
+    for (const p of this.props) p.img.y = Math.round(this.scale.height * p.fy + Math.sin(this.t * 1.2 + p.ph) * 1.5);
   }
 
   show(s: Screen) {
