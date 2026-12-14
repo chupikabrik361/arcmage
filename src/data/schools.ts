@@ -42,3 +42,14 @@ export const SCHOOLS: Record<School, SchoolDef> = {
 };
 
 export const SCHOOL_ORDER: School[] = ['pyro', 'cryo', 'electro', 'necro', 'blood', 'chrono', 'runes', 'wind', 'light', 'dark'];
+
+/** Тестовый флаг: все школы открыты всем без покупки (сохранение не меняется). Вернуть в false, чтобы снова покупать. */
+export const UNLOCK_ALL_SCHOOLS = true;
+
+export function isSchoolOpen(unlocked: School[], id: School): boolean {
+  return UNLOCK_ALL_SCHOOLS || unlocked.includes(id);
+}
+
+export function openSchools(unlocked: School[]): School[] {
+  return UNLOCK_ALL_SCHOOLS ? [...SCHOOL_ORDER] : unlocked;
+}
