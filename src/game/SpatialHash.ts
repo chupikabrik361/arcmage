@@ -53,8 +53,9 @@ export class SpatialHash {
     const s = this.size;
     const cx0 = Math.floor(x / s), cy0 = Math.floor(y / s);
     const maxRing = Math.ceil(maxR / s);
+    const maxD = maxR * maxR;
     let best: Enemy | null = null;
-    let bestD = maxR * maxR;
+    let bestD = maxD; // взвешенное расстояние: элиты и боссы «ближе» (см. TARGET_PRIORITY)
     for (let ring = 0; ring <= maxRing; ring++) {
       for (let cx = cx0 - ring; cx <= cx0 + ring; cx++) {
         for (let cy = cy0 - ring; cy <= cy0 + ring; cy++) {
@@ -65,12 +66,14 @@ export class SpatialHash {
             const e = arr[i];
             if (!e.active || (skip && skip(e))) continue;
             const dx = e.x - x, dy = e.y - y, d = dx * dx + dy * dy;
-            if (d < bestD) { bestD = d; best = e; }
+            if (d >= maxD) continue;
+            const wd = targetWeight(e) * d;
+            if (wd < bestD) { bestD = wd; best = e; }
           }
         }
       }
-      // всё, что в следующих кольцах, гарантированно дальше (ring * s)
-      if (best && ring * s >= Math.sqrt(bestD)) break;
+      // всё, что в следующих кольцах, гарантированно дальше даже с учётом приоритета элит
+      if (best && ring * s * TARGET_PRIORITY_R >= Math.sqrt(bestD)) break;
     }
     return best;
   }
@@ -90,3 +93,12 @@ export class SpatialHash {
     return out;
   }
 }
+
+/**
+ * Автоприцел предпочитает опасных врагов: элита и босс считаются «ближе» обычных
+ * (квадрат расстояния умножается на этот коэффициент). Иначе толпа мелочи
+ * закрывает элиту от заклинаний, и волна элиты тянется минутами.
+ */
+export const TARGET_PRIORITY = 0.3;
+const TARGET_PRIORITY_R = Math.sqrt(TARGET_PRIORITY);
+export function targetWeight(e: Enemy): number { return e.elite || e.boss ? TARGET_PRIORITY : 1; }
