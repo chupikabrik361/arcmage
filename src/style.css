@@ -34,7 +34,7 @@ html, body {
   position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
   padding: calc(var(--safe-top) + 16px) calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 20px) calc(var(--safe-left) + 16px);
   display: flex; flex-direction: column; gap: 10px; align-items: stretch;
-  background: radial-gradient(ellipse at 50% 40%, rgba(6,6,9,0.55), rgba(6,6,9,0.95) 75%);
+  background: radial-gradient(ellipse at 50% 45%, rgba(6,6,8,0.62), rgba(6,6,8,0.25) 70%, rgba(6,6,8,0.1));
 }
 .screen.center { justify-content: center; }
 .title { font-size: 30px; font-weight: 700; letter-spacing: 10px; text-align: center; margin: 8px 0 0;

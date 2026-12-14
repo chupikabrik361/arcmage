@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { BIOMES, type Biome, colorOf } from './palette';
 import { T_HD } from './sprites_hd';
+import { T_EXTRA } from './sprites_extra';
 
 /**
  * Все спрайты — пиксельные шаблоны. Символ = индекс палитры (0-9, a-f), '.' = прозрачный.
@@ -275,14 +276,15 @@ export const FONT_KEY = 'digits';
 function hex(c: number) { return '#' + c.toString(16).padStart(6, '0'); }
 
 /** Декор земли рисуется тёмным оттенком текущей земли. */
-const DECOR_KEYS = new Set(['rock', 'rock2', 'grass', 'bones', 'crack']);
+const DECOR_KEYS = new Set(['rock', 'rock2', 'grass', 'bones', 'crack', 'tree', 'cactus', 'skull_big', 'rock_big', 'tuft']);
 
 export function buildTextures(scene: Phaser.Scene) {
   // ---- атлас спрайтов ----
   // персонажи — в двойном разрешении (px = 1), предметы и эффекты — крупным пикселем (px = PX)
   const entries = [
-    ...Object.entries(T).filter(([k]) => !(k in T_HD)).map(([k, rows]) => ({ k, rows, px: PX, decor: DECOR_KEYS.has(k) })),
+    ...Object.entries(T).filter(([k]) => !(k in T_HD) && !(k in T_EXTRA)).map(([k, rows]) => ({ k, rows, px: PX, decor: DECOR_KEYS.has(k) })),
     ...Object.entries(T_HD).map(([k, rows]) => ({ k, rows, px: 1, decor: false })),
+    ...Object.entries(T_EXTRA).map(([k, rows]) => ({ k, rows, px: 1, decor: DECOR_KEYS.has(k) })),
   ].map((e) => ({ ...e, w: Math.max(...e.rows.map((r) => r.length)), h: e.rows.length }));
   const pad = 1;
   const atlasW = 256;
@@ -354,15 +356,37 @@ export function buildTextures(scene: Phaser.Scene) {
 
 function buildFloor(scene: Phaser.Scene, key: string, biome: Biome) {
   const c = BIOMES[biome];
-  const floor = scene.textures.createCanvas(key, 64, 64)!;
+  const S = 128; // бесшовный тайл: все периоды делят 128
+  const floor = scene.textures.createCanvas(key, S, S)!;
   const fc = floor.getContext();
   fc.fillStyle = hex(c.base);
-  fc.fillRect(0, 0, 64, 64);
+  fc.fillRect(0, 0, S, S);
   const rnd = mulberry(1337);
-  for (let i = 0; i < 40; i++) {
-    fc.fillStyle = hex(rnd() < 0.5 ? c.spot : c.dark);
-    fc.fillRect(Math.floor(rnd() * 32) * 2, Math.floor(rnd() * 32) * 2, 2, 2);
+  const dot = (x: number, y: number, col: number) => {
+    fc.fillStyle = hex(col);
+    fc.fillRect(((x % S) + S) % S, ((y % S) + S) % S, 2, 2);
+  };
+  // крупные пятна: чуть светлее/темнее основы
+  for (let i = 0; i < 6; i++) {
+    const cx = rnd() * S, cy = rnd() * S, r = 10 + rnd() * 16, col = rnd() < 0.5 ? c.spot : c.dark;
+    for (let k = 0; k < r * 3; k++) {
+      const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * r;
+      dot(Math.round((cx + Math.cos(a) * d) / 2) * 2, Math.round((cy + Math.sin(a) * d * 0.6) / 2) * 2, col);
+    }
   }
+  // рябь песка: волнистые штрихи (в пустыне) или кочки (на болоте)
+  const ripples = biome === 'desert' ? 14 : 6;
+  for (let i = 0; i < ripples; i++) {
+    const y0 = Math.floor(rnd() * S / 2) * 2, x0 = Math.floor(rnd() * S / 2) * 2, len = 14 + Math.floor(rnd() * 24);
+    const ph = rnd() * Math.PI * 2;
+    for (let x = 0; x < len; x += 2) {
+      const y = y0 + Math.round(Math.sin(((x0 + x) / S) * Math.PI * 4 + ph) * 3 / 2) * 2;
+      dot(x0 + x, y, c.dark);
+      if (x % 6 === 0) dot(x0 + x, y - 2, c.spot);
+    }
+  }
+  // мелкая крошка
+  for (let i = 0; i < 70; i++) dot(Math.floor(rnd() * S / 2) * 2, Math.floor(rnd() * S / 2) * 2, rnd() < 0.5 ? c.spot : c.dark);
   floor.refresh();
 }
 
