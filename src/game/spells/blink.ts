@@ -7,7 +7,13 @@ export class Blink extends Spell {
 
   cast() {
     const p = this.w.player;
-    if (!p.moving) return false;
+    if (!p.moving) {
+      // стоя на месте: разряд вокруг мага вместо прыжка
+      if (!this.w.nearest(p.x, p.y, 60)) return false;
+      this.w.explode(p.x, p.y, 56 * this.w.stats.areaMul, this.s('dmg') * 1.2, 'electro', C.zap);
+      this.w.fx.burst(p.x, p.y, C.zap, 12, 80, 0.3, true);
+      return;
+    }
     const dist = this.s('dist') * Math.sqrt(this.w.stats.areaMul);
     const sx = p.x, sy = p.y;
     const ex = sx + p.dirX * dist, ey = sy + p.dirY * dist;

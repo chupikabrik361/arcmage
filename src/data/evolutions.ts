@@ -39,4 +39,27 @@ export const EVOLUTIONS: EvolutionConfig[] = [
   { id: 'inferno_lance', name: 'Кипящая кровь', a: 'blood_lance', b: 'flame_trail',
     desc: 'Кровавые копья поджигают и оставляют огненный след на пути.',
     flags: { blood_lance: ['boiling'] } },
+  { id: 'fire_tornado', name: 'Огненный смерч', a: 'whirlwind', b: 'fireball',
+    desc: 'Смерчи вспыхивают пламенем и поджигают всех, кого раскидывают.',
+    flags: { whirlwind: ['fire'] } },
+  { id: 'prism', name: 'Призма', a: 'sun_ray', b: 'chain_lightning',
+    desc: 'Луч солнца расщепляется: летит сразу веер лучей.',
+    flags: { sun_ray: ['prism'] } },
+  { id: 'shadow_legion', name: 'Легион теней', a: 'void_rift', b: 'raise_dead',
+    desc: 'Враги, погибшие в разломе, встают скелетами-союзниками.',
+    flags: { void_rift: ['legion'] } },
 ];
+
+/**
+ * Мастерство школы: награда за билд из одной школы. Когда у мага `need` заклинаний (и пассивок) одной школы
+ * прокачаны до 5-го уровня, выпадает карточка мастерства этой школы. Ступени копятся.
+ * dmg — прибавка к урону всех заклинаний школы, cd — насколько чаще они срабатывают.
+ */
+export const MASTERY = [
+  { need: 2, dmg: 0.3, cd: 0, desc: 'Все заклинания школы бьют заметно сильнее.' },
+  { need: 4, dmg: 0.4, cd: 0.2, desc: 'Все заклинания школы бьют ещё сильнее и срабатывают чаще.' },
+];
+
+/** Суммарный бонус урона и ускорения для ступени мастерства. */
+export function masteryDmg(tier: number) { let d = 0; for (let i = 0; i < tier; i++) d += MASTERY[i].dmg; return d; }
+export function masteryCd(tier: number) { let c = 0; for (let i = 0; i < tier; i++) c += MASTERY[i].cd; return c; }

@@ -15,6 +15,12 @@ const MIGRATIONS: Record<number, (d: any) => any> = {
     records: { totalEssence: 0, ...(d.records || {}) },
     version: 3,
   }),
+  // v3 -> v4: улучшение «Быстрый шаг» (скорость) заменено на «Широкий жест» (область) — уровни переносятся
+  3: (d) => {
+    const up = { ...(d.upgrades || {}) };
+    if (up.speed) { up.area = Math.max(up.area || 0, up.speed); delete up.speed; }
+    return { ...d, upgrades: up, version: 4 };
+  },
 };
 
 export function migrate(raw: any): SaveData {

@@ -151,7 +151,7 @@ export class UIScene extends Phaser.Scene {
       list.replaceChildren(...cs.map((c, i) => {
         const v = describeCard(c);
         return h('button', {
-          class: 'card' + (c.kind === 'evolution' ? ' evo' : ''),
+          class: 'card' + (c.kind === 'evolution' || c.kind === 'mastery' ? ' evo' : ''),
           style: { '--c': hex(v.color), animationDelay: `${i * 60}ms` },
           onclick: () => {
             if (locked) return;

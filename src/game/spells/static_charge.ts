@@ -5,10 +5,10 @@ import { Spell } from './Spell';
 export class StaticCharge extends Spell {
   charge = 0;
 
-  onTick(_dt: number) {
+  onTick(dt: number) {
     const p = this.w.player;
     const need = this.s('need');
-    this.charge = Math.min(need, this.charge + p.moved);
+    this.charge = Math.min(need, this.charge + p.moved + this.s('rate') * dt); // копится и стоя
     if (this.charge >= need) {
       const targets = this.w.query(p.x, p.y, 150);
       if (!targets.length) return;

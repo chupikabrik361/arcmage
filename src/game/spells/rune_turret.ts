@@ -32,7 +32,7 @@ export class RuneTurret extends Spell {
       t.sprite.setAlpha(t.life < 2 ? 0.4 + 0.6 * Math.abs(Math.sin(t.life * 8)) : 1);
       t.fireT -= dt;
       if (t.fireT > 0) continue;
-      const target = this.w.nearest(t.rune.x, t.rune.y, 125);
+      const target = this.w.nearest(t.rune.x, t.rune.y, 170);
       if (!target) { t.fireT = 0.2; continue; }
       t.fireT = this.s('rate') * this.w.stats.cdMul * (this.flags.tesla ? 1.6 : 1);
       if (this.flags.tesla) {

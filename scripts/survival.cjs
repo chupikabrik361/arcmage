@@ -6,7 +6,10 @@
 const { chromium } = require('playwright');
 const schools = (process.argv[2] || 'pyro,cryo,electro,necro,blood,chrono,runes').split(',');
 const MAXMIN = +(process.argv[3] || 7);
-const OWN = { pyro: 'Пиромантия', cryo: 'Криомантия', electro: 'Электромантия', necro: 'Некромантия', blood: 'Магия крови', chrono: 'Хрономантия', runes: 'Рунология' };
+// ускорение симуляции: update сцены вызывается SPEED раз за кадр (время забега считается честно)
+const SPEED = +(process.env.SPEED || 3);
+const STAND = process.env.STAND === '1';
+const OWN = { pyro: 'Пиромантия', cryo: 'Криомантия', electro: 'Электромантия', necro: 'Некромантия', blood: 'Магия крови', chrono: 'Хрономантия', runes: 'Рунология', wind: 'Аэромантия', light: 'Магия света', dark: 'Магия тьмы' };
 
 (async () => {
   const b = await chromium.launch();
@@ -15,7 +18,14 @@ const OWN = { pyro: 'Пиромантия', cryo: 'Криомантия', electr
     p.on('pageerror', (e) => console.error('PAGEERR', e.message));
     await p.goto(`http://localhost:4173/?debug=1&autostart=${school}`);
     await p.waitForTimeout(1200);
-    await p.evaluate(() => {
+    // все школы открыты: в настоящей игре школу открывают до того, как ею играть, и её заклинания есть в карточках
+    await p.evaluate((all) => { window.__profile.data.unlockedSchools = all; }, Object.keys(OWN));
+    await p.evaluate(([SPEED, STAND]) => {
+      const w0 = window.game.scene.getScene('Game');
+      const orig = w0.sys.sceneUpdate;
+      w0.sys.sceneUpdate = function (t, d) { for (let i = 0; i < SPEED; i++) orig.call(this, t, d); };
+      window.__lv = [];
+      setInterval(() => { const w = window.game.scene.getScene('Game'); const m = Math.floor(w.runTime / 60); if (w.player && !window.__lv[m]) window.__lv[m] = w.player.level; }, 200);
       const joy = window.__joy;
       let ang = 0;
       setInterval(() => {
@@ -42,15 +52,18 @@ const OWN = { pyro: 'Пиромантия', cryo: 'Криомантия', electr
           vx = vx * 0.3 + ((best.x - pl.x) / d) * 1.2; vy = vy * 0.3 + ((best.y - pl.y) / d) * 1.2;
         }
         const m = Math.hypot(vx, vy) || 1;
+        // STAND=1: маг почти стоит и отходит, только когда враг вплотную
+        if (STAND && closest > 40 * 40) { joy.active = false; joy.x = 0; joy.y = 0; return; }
         joy.active = true; joy.x = vx / m; joy.y = vy / m;
       }, 33);
-    });
+    }, [SPEED, STAND]);
     const t0 = Date.now();
-    while (Date.now() - t0 < MAXMIN * 60000 + 5000) {
+    while (Date.now() - t0 < (MAXMIN * 60000) / SPEED + 60000) {
+      if ((await p.evaluate(() => window.game.scene.getScene('Game').runTime)) >= MAXMIN * 60) break;
       if (await p.$('text=ТЫ ПАЛ')) break;
       const cards = await p.$$('.card');
       if (cards.length) {
-        await p.waitForTimeout(380);
+        await p.waitForTimeout(120);
         const texts = await Promise.all(cards.map((c) => c.textContent()));
         const score = (t) => (t.includes('ЭВОЛЮЦИЯ') ? 100 : 0) + (t.includes(OWN[school]) ? (t.includes('Новое') ? 30 : 40) : 0)
           + (t.includes('Пассивка') ? 20 : 0) + (t.includes('Новое') ? 0 : 5) + Math.random() * 6;
@@ -63,10 +76,10 @@ const OWN = { pyro: 'Пиромантия', cryo: 'Криомантия', electr
     }
     const st = await p.evaluate(() => {
       const w = window.game.scene.getScene('Game');
-      return { t: Math.round(w.runTime), lvl: w.player.level, kills: w.kills, build: w.spells.map((s) => s.id + ':' + s.level).join(' ') };
+      return { t: Math.round(w.runTime), lvl: w.player.level, kills: w.kills, lv: (window.__lv || []).join(','), boss: w.bossesKilled, build: w.spells.map((s) => s.id + ':' + s.level).join(' ') };
     });
     const died = !!(await p.$('text=ТЫ ПАЛ'));
-    console.log(`${school.padEnd(8)} ${died ? 'умер на' : 'жив на '} ${Math.floor(st.t / 60)}:${String(st.t % 60).padStart(2, '0')}  ур.${st.lvl}  убийств ${st.kills}  ${st.build}`);
+    console.log(`${school.padEnd(8)} ${died ? 'умер на' : 'жив на '} ${Math.floor(st.t / 60)}:${String(st.t % 60).padStart(2, '0')}  ур.${st.lvl}  убийств ${st.kills}  боссов ${st.boss}  ур.по минутам [${st.lv}]  ${st.build}`);
     await p.close();
   }
   await b.close();

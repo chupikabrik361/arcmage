@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { masteryCd } from '../../data/evolutions';
 import type { SpellConfig } from '../../data/spells';
 import type { GameScene } from '../../scenes/GameScene';
 import type { Enemy } from '../types';
@@ -31,7 +32,7 @@ export abstract class Spell {
   }
 
   get hasCooldown() { return 'cd' in this.cfg.stats; }
-  cooldown(): number { return this.s('cd') * this.w.stats.cdMul; }
+  cooldown(): number { return this.s('cd') * this.w.stats.cdMul * (1 - masteryCd(this.w.mastery.get(this.cfg.school) || 0)); }
   /** Радиус с учётом пассивки «Размах». */
   area(key = 'radius'): number { return this.s(key) * this.w.stats.areaMul; }
   /** Количество снарядов с учётом «Множителя». */
@@ -42,13 +43,16 @@ export abstract class Spell {
     if (!this.hasCooldown) return;
     this.timer -= dt;
     if (this.timer > 0) return;
-    const cost = this.hpCost();
-    if (cost > 0 && this.w.player.hp <= cost + 3) { this.timer = 0.25; return; }
+    let cost = this.hpCost();
+    // нечем платить кровью — заклинание всё равно работает, но вдвое медленнее (без этого маг крови
+    // на низком HP переставал убивать, не мог лечиться убийствами и медленно умирал)
+    const starving = cost > 0 && this.w.player.hp <= cost + 3;
+    if (starving) cost = 0;
     const p = this.w.player;
     const ok = this.cast(p.x, p.y, 1);
     if (ok === false) { this.timer = 0.15; return; }
     if (cost > 0) this.w.spendHp(cost);
-    this.timer = this.cooldown();
+    this.timer = this.cooldown() * (starving ? 2 : 1);
     if (this.cfg.tags.includes('echo')) this.w.queueEcho(this);
   }
 

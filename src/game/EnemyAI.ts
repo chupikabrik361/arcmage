@@ -33,11 +33,10 @@ export function think(w: GameScene, e: Enemy, dt: number) {
       break;
     }
     case 'shooter': {
+      // и дальний, и ближний бой: всегда идёт вплотную и стреляет на ходу
       const R = P.range;
-      if (e.pullT > 0 || pd > R) chase();
-      else if (pd < R * 0.65) { e.vx = (-pdx / pd) * sp; e.vy = (-pdy / pd) * sp; }
-      else { const s = e.id % 2 ? 0.5 : -0.5; e.vx = (-pdy / pd) * sp * s; e.vy = (pdx / pd) * sp * s; }
-      if (e.st <= 0 && pd < R * 1.4) {
+      chase();
+      if (e.st <= 0 && pd < R * 1.4 && pd > e.r + 10) {
         e.st = P.reload * (0.8 + Math.random() * 0.4);
         w.shootHostile(e.x, e.y, Math.atan2(pdy, pdx), P.boltSpeed, e.dmg, C.fire);
       }
@@ -77,10 +76,8 @@ export function think(w: GameScene, e: Enemy, dt: number) {
       break;
     }
     case 'summoner': {
-      const R = P.range;
-      if (e.pullT > 0 || pd > R) chase();
-      else if (pd < R * 0.7) { e.vx = (-pdx / pd) * sp; e.vy = (-pdy / pd) * sp; }
-      else { e.vx = 0; e.vy = 0; }
+      // тоже лезет вплотную, призывая рой на ходу
+      chase();
       if (e.st <= 0 && pd < 260) {
         e.st = P.every;
         w.fx.ring(e.x, e.y, 2, 20, C.purple, 0.4, 2);
@@ -179,10 +176,9 @@ function bossThink(w: GameScene, e: Enemy, _dt: number, pd: number, pdx: number,
     return;
   }
 
-  // lich: держит дистанцию, кольца снарядов и «дождь» из красных зон
-  if (pd > 170) { e.vx = ux * sp; e.vy = uy * sp; }
-  else if (pd < 110) { e.vx = -ux * sp; e.vy = -uy * sp; }
-  else { e.vx = -uy * sp * 0.6; e.vy = ux * sp * 0.6; }
+  // lich: идёт на мага (по спирали), кольца снарядов и «дождь» из красных зон
+  if (pd > 60) { e.vx = ux * sp * 0.8 - uy * sp * 0.4; e.vy = uy * sp * 0.8 + ux * sp * 0.4; }
+  else { e.vx = ux * sp; e.vy = uy * sp; }
   if (e.st <= 0) {
     e.atk++;
     e.st = 2.6;
