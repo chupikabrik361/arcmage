@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { SCHOOLS } from '../data/schools';
-import { PASSIVE_BY_ID } from '../data/passives';
 import { EVOLUTIONS } from '../data/evolutions';
 import { joy } from '../game/controls';
 import { describeCard, type Card } from '../game/LevelUp';
@@ -22,7 +21,6 @@ export class UIScene extends Phaser.Scene {
   private last: Record<string, string> = {};
   private joyId = -1;
   private bx = 0; private by = 0; private kx = 0; private ky = 0;
-  private chipsKey = '';
 
   constructor() { super('UI'); }
 
@@ -74,7 +72,6 @@ export class UIScene extends Phaser.Scene {
     e.bossName = h('div', { class: 'name' });
     e.bossFill = h('div');
     e.boss = h('div', { class: 'bossbar' }, e.bossName, h('div', { class: 'bar' }, e.bossFill));
-    e.chips = h('div', { class: 'chips' });
     const pause = h('button', { class: 'pause-btn click', onclick: () => this.game_.openPause() }, 'II');
     this.hud = h('div', { class: 'hud passthrough' },
       h('div', { class: 'xpbar' }, e.xpFill, e.lvl),
@@ -83,7 +80,6 @@ export class UIScene extends Phaser.Scene {
         e.timer,
         h('div', { class: 'side right' }, e.coins, pause)),
       e.boss,
-      e.chips,
     );
     uiRoot().append(this.hud);
   }
@@ -111,15 +107,6 @@ export class UIScene extends Phaser.Scene {
       this.set('bossName', b.def.name);
       this.set('bossFill', `${Math.max(0, (b.hp / b.maxHp) * 100).toFixed(1)}%`, 'width');
     } else this.el.boss.classList.remove('show');
-
-    const key = w.spells.map((s) => s.id + s.level).join() + '|' + [...w.passives].join() + w.evolutions.join();
-    if (key !== this.chipsKey) {
-      this.chipsKey = key;
-      this.el.chips.replaceChildren(
-        ...w.spells.map((s) => h('div', { class: 'chip', style: { '--c': hex(SCHOOLS[s.school].color) } }, `${s.cfg.name} ${s.cfg.tags.includes('evolution') ? '✦' : s.level}`)),
-        ...[...w.passives].map(([id, l]) => h('div', { class: 'chip', style: { '--c': '#c8c8dc' } }, `${PASSIVE_BY_ID[id].icon}${l}`)),
-      );
-    }
 
     // джойстик
     this.g.clear();

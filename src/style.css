@@ -97,8 +97,6 @@ html, body {
 .bossbar .name { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #b8564a; text-shadow: 1px 1px 0 #000; }
 .bossbar .bar { height: 4px; background: rgba(0,0,0,0.6); border: 1px solid #2a0f12; }
 .bossbar .bar div { height: 100%; background: #a8392b; width: 100%; }
-.chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; }
-.chip { filter: saturate(0.6); font-size: 9px; padding: 2px 4px; background: rgba(0,0,0,0.45); border-left: 2px solid var(--c); font-weight: 700; color: var(--muted); }
 .banner { position: absolute; left: 0; right: 0; top: 30%; text-align: center; font-size: 16px; font-weight: 700; letter-spacing: 4px; pointer-events: none;
   text-shadow: 1px 1px 0 #000; animation: banner 2.2s ease-out forwards; padding: 0 12px; }
 @keyframes banner { 0% { opacity: 0; } 15% { opacity: 0.9; } 80% { opacity: 0.9; } 100% { opacity: 0; } }
