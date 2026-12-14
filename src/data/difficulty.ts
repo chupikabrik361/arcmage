@@ -30,6 +30,8 @@ export const PLAYER_BASE = {
   iframes: 0.45,
   rerolls: 1,
   choices: 3,
+  /** Маг растёт сам по себе: каждый уровень после первого даёт столько урона ко всем заклинаниям. */
+  dmgPerLevel: 0.04,
 };
 
 export const DROPS = {

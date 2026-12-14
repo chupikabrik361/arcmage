@@ -11,7 +11,7 @@ import { joy } from '../game/controls';
 import { think } from '../game/EnemyAI';
 import { Fx } from '../game/Fx';
 import { rollCards, type Card } from '../game/LevelUp';
-import { SpatialHash } from '../game/SpatialHash';
+import { SpatialHash, TARGET_PRIORITY, targetWeight } from '../game/SpatialHash';
 import { SPELL_CLASSES } from '../game/spells/registry';
 import type { Spell } from '../game/spells/Spell';
 import type { Ally, Corpse, Enemy, Gem, PlayerState, Projectile, Rune, RunStats, Telegraph } from '../game/types';
@@ -380,7 +380,7 @@ export class GameScene extends Phaser.Scene {
     const overload = this.spellMap.get('overload');
     const oldMax = this.player.maxHp;
     this.stats = {
-      damageMul: (1 + profile.up('dmg') * 0.05) * (1 + pv('might')),
+      damageMul: (1 + profile.up('dmg') * 0.05) * (1 + pv('might')) * (1 + PLAYER_BASE.dmgPerLevel * (this.player.level - 1)),
       cdMul: 1 - pv('haste'),
       areaMul: 1 + pv('area'),
       projBonus: pv('multishot'),
@@ -504,10 +504,13 @@ export class GameScene extends Phaser.Scene {
 
   nearest(x: number, y: number, maxR: number, skip?: (e: Enemy) => boolean): Enemy | null {
     const e = this.hash.nearest(x, y, maxR, skip);
-    if (e) return e;
-    // боссы могут не попасть в ячейки из-за большого радиуса — проверяем отдельно
-    if (this.boss && this.boss.active && !(skip && skip(this.boss)) && Math.hypot(this.boss.x - x, this.boss.y - y) < maxR) return this.boss;
-    return null;
+    // боссы могут не попасть в ячейки из-за большого радиуса — проверяем отдельно (с приоритетом, как у элит)
+    const b = this.boss;
+    if (b && b.active && b !== e && !(skip && skip(b))) {
+      const bd = (b.x - x) ** 2 + (b.y - y) ** 2;
+      if (bd < maxR * maxR && (!e || TARGET_PRIORITY * bd < targetWeight(e) * ((e.x - x) ** 2 + (e.y - y) ** 2))) return b;
+    }
+    return e;
   }
 
   /** Новый массив врагов, пересекающих круг. */
@@ -523,7 +526,7 @@ export class GameScene extends Phaser.Scene {
   nearestN(x: number, y: number, maxR: number, n: number): Enemy[] {
     if (n <= 1) { const e = this.nearest(x, y, maxR); return e ? [e] : []; }
     const all = this.query(x, y, maxR);
-    all.sort((a, b) => (a.x - x) ** 2 + (a.y - y) ** 2 - ((b.x - x) ** 2 + (b.y - y) ** 2));
+    all.sort((a, b) => targetWeight(a) * ((a.x - x) ** 2 + (a.y - y) ** 2) - targetWeight(b) * ((b.x - x) ** 2 + (b.y - y) ** 2));
     return all.slice(0, n);
   }
 
@@ -749,7 +752,7 @@ export class GameScene extends Phaser.Scene {
 
   spawnEliteWave() {
     const n = DIFFICULTY.eliteCount(this.runTime);
-    const mods: EliteMod[] = ['fast', 'regen', 'reflect'];
+    const mods: EliteMod[] = ['fast', 'reflect'];
     for (let i = 0; i < n; i++) {
       const p = this.ringPoint();
       let type = this.pickEnemyType();
@@ -792,13 +795,14 @@ export class GameScene extends Phaser.Scene {
         }
         if (Math.random() < dt * 8) this.fx.trail(e.x + (Math.random() - 0.5) * e.r * 2, e.y - e.r, Math.random() < 0.5 ? C.fire : C.amber, 0, -30, 0.35);
       }
-      if (e.elite === 'regen') e.hp = Math.min(e.maxHp, e.hp + e.maxHp * ELITE.regenPerSec * dt);
       e.slowT -= dt; e.witherT -= dt; e.pullT -= dt; e.flashT -= dt;
 
       if (e.freezeT > 0) { e.freezeT -= dt; e.vx = 0; e.vy = 0; }
       else think(this, e, edt);
 
-      const mul = e.slowT > 0 ? e.slowMul : 1;
+      // элиты не отстают от мага: издалека догоняют бегом, чтобы бой с волной шёл рядом, а не тянулся минутами
+      const far = e.elite && (p.x - e.x) ** 2 + (p.y - e.y) ** 2 > 150 * 150 ? 2.2 : 1;
+      const mul = (e.slowT > 0 ? e.slowMul : 1) * far;
       let mx = e.vx * mul, my = e.vy * mul;
       if (e.pullT > 0 && e.freezeT <= 0) {
         const dx = e.pullX - e.x, dy = e.pullY - e.y, d = Math.hypot(dx, dy) || 1;
@@ -1115,6 +1119,7 @@ export class GameScene extends Phaser.Scene {
     while (p.xp >= p.xpNext) {
       p.xp -= p.xpNext;
       p.level++;
+      this.recalcStats();
       p.xpNext = DIFFICULTY.xpToNext(p.level);
       this.pendingPicks++;
       this.fx.ring(p.x, p.y, 4, 40, C.gold, 0.4, 2);
