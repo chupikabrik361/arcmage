@@ -20,13 +20,13 @@ export const SCHOOLS: Record<School, SchoolDef> = {
     desc: 'Контроль. Замедляй, замораживай, раскалывай.' },
   electro: { id: 'electro', name: 'Электромантия', color: C.zap, icon: '⚡', unlockCost: 0, startSpell: 'chain_lightning',
     desc: 'Скорость и цепи. Чем быстрее двигаешься — тем больнее бьёшь.' },
-  necro: { id: 'necro', name: 'Некромантия', color: C.green, icon: '☠', unlockCost: 300, startSpell: 'raise_dead',
+  necro: { id: 'necro', name: 'Некромантия', color: C.green, icon: '☠', unlockCost: 250, startSpell: 'raise_dead',
     desc: 'Армия. Ты слаб, но мёртвые сражаются за тебя.' },
-  blood: { id: 'blood', name: 'Магия крови', color: C.blood, icon: '🩸', unlockCost: 450, startSpell: 'blood_lance',
+  blood: { id: 'blood', name: 'Магия крови', color: C.blood, icon: '🩸', unlockCost: 400, startSpell: 'blood_lance',
     desc: 'Риск и награда. Платишь здоровьем, сильнее на грани смерти.' },
-  chrono: { id: 'chrono', name: 'Хрономантия', color: C.purple, icon: '⌛', unlockCost: 650, startSpell: 'stasis_volley',
+  chrono: { id: 'chrono', name: 'Хрономантия', color: C.purple, icon: '⌛', unlockCost: 550, startSpell: 'stasis_volley',
     desc: 'Время. Замедление, эхо-копия, откат назад во времени.' },
-  runes: { id: 'runes', name: 'Рунология', color: C.gold, icon: 'ᚱ', unlockCost: 650, startSpell: 'rune_turret',
+  runes: { id: 'runes', name: 'Рунология', color: C.gold, icon: 'ᚱ', unlockCost: 550, startSpell: 'rune_turret',
     desc: 'Крепость. Ставь руны-турели и заманивай врагов в ловушки.' },
 };
 

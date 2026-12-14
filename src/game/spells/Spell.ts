@@ -42,13 +42,16 @@ export abstract class Spell {
     if (!this.hasCooldown) return;
     this.timer -= dt;
     if (this.timer > 0) return;
-    const cost = this.hpCost();
-    if (cost > 0 && this.w.player.hp <= cost + 3) { this.timer = 0.25; return; }
+    let cost = this.hpCost();
+    // нечем платить кровью — заклинание всё равно работает, но вдвое медленнее (без этого маг крови
+    // на низком HP переставал убивать, не мог лечиться убийствами и медленно умирал)
+    const starving = cost > 0 && this.w.player.hp <= cost + 3;
+    if (starving) cost = 0;
     const p = this.w.player;
     const ok = this.cast(p.x, p.y, 1);
     if (ok === false) { this.timer = 0.15; return; }
     if (cost > 0) this.w.spendHp(cost);
-    this.timer = this.cooldown();
+    this.timer = this.cooldown() * (starving ? 2 : 1);
     if (this.cfg.tags.includes('echo')) this.w.queueEcho(this);
   }
 

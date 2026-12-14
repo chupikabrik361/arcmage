@@ -23,15 +23,28 @@ export const DIFFICULTY = {
 };
 
 export const PLAYER_BASE = {
-  hp: 100,
+  hp: 120,
   speed: 72,
   radius: 6,
-  pickup: 34,
-  iframes: 0.45,
+  pickup: 50,
+  iframes: 0.6,
   rerolls: 1,
   choices: 3,
   /** Маг растёт сам по себе: каждый уровень после первого даёт столько урона ко всем заклинаниям. */
   dmgPerLevel: 0.04,
+};
+
+/**
+ * Веса карточек при повышении уровня. Улучшения уже взятого выпадают заметно чаще новых заклинаний,
+ * иначе билд размазывается и маг не растёт. Плюс хотя бы одна карточка — улучшение взятого (если есть что улучшать).
+ */
+export const CARD_WEIGHTS = {
+  spellUpgrade: 4,
+  spellNewOwnSchool: 1.3,
+  spellNewOtherSchool: 0.35,
+  passiveUpgrade: 2.2,
+  passiveNew: 0.8,
+  evolution: 6,
 };
 
 export const DROPS = {
@@ -45,8 +58,8 @@ export const DROPS = {
 
 /** Расчёт эссенции по итогам забега. */
 export const ESSENCE = {
-  perMinute: 6,
-  perKill: 0.04,
-  perBoss: 40,
+  perMinute: 8,
+  perKill: 0.05,
+  perBoss: 50,
   perCoin: 1,
 };

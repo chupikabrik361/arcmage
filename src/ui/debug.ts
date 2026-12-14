@@ -9,7 +9,8 @@ import { h } from './dom';
 export function initDebug(game: Phaser.Game) {
   if (new URLSearchParams(location.search).get('debug') !== '1') return;
   // для автотестов (scripts/balance.cjs): бот управляет магом через тот же вектор, что и джойстик
-  (window as unknown as { __joy: typeof joy }).__joy = joy;
+  (window as unknown as { __joy: typeof joy; __profile: typeof profile }).__joy = joy;
+  (window as unknown as { __profile: typeof profile }).__profile = profile;
   let scene: GameScene | null = null;
   game.events.on('debug-game', (s: GameScene) => { scene = s; });
   game.events.on('debug-menu', () => { scene = null; });

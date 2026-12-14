@@ -801,7 +801,7 @@ export class GameScene extends Phaser.Scene {
       else think(this, e, edt);
 
       // элиты не отстают от мага: издалека догоняют бегом, чтобы бой с волной шёл рядом, а не тянулся минутами
-      const far = e.elite && (p.x - e.x) ** 2 + (p.y - e.y) ** 2 > 150 * 150 ? 2.2 : 1;
+      const far = e.elite && (p.x - e.x) ** 2 + (p.y - e.y) ** 2 > 150 * 150 ? (e.elite === 'fast' ? 1.3 : 2) : 1;
       const mul = (e.slowT > 0 ? e.slowMul : 1) * far;
       let mx = e.vx * mul, my = e.vy * mul;
       if (e.pullT > 0 && e.freezeT <= 0) {

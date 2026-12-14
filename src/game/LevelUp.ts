@@ -1,4 +1,5 @@
 import { C } from '../gfx/palette';
+import { CARD_WEIGHTS } from '../data/difficulty';
 import { EVOLUTIONS } from '../data/evolutions';
 import { MAX_PASSIVES, MAX_SPELLS, PASSIVES, PASSIVE_BY_ID, type StatKey } from '../data/passives';
 import { SCHOOLS, type School } from '../data/schools';
@@ -28,13 +29,13 @@ export function rollCards(w: GameScene, n: number, unlocked: School[]): Card[] {
 
   for (const s of w.spells) {
     if (s.cfg.tags.includes('evolution')) continue;
-    if (s.level < MAX_SPELL_LEVEL) pool.push({ card: { kind: 'spell', id: s.id, next: s.level + 1 }, weight: 1.5 });
+    if (s.level < MAX_SPELL_LEVEL) pool.push({ card: { kind: 'spell', id: s.id, next: s.level + 1 }, weight: CARD_WEIGHTS.spellUpgrade });
   }
   if (spellCount < MAX_SPELLS) {
     for (const cfg of SPELLS) {
       if (cfg.tags.includes('evolution') || w.spellMap.has(cfg.id) || !unlocked.includes(cfg.school)) continue;
       // своя школа чаще, но остальные открытые тоже выпадают (для гибридов и эволюций)
-      const wgt = cfg.school === w.school ? 1.3 : 0.55;
+      const wgt = cfg.school === w.school ? CARD_WEIGHTS.spellNewOwnSchool : CARD_WEIGHTS.spellNewOtherSchool;
       pool.push({ card: { kind: 'spell', id: cfg.id, next: 1 }, weight: wgt });
     }
   }
@@ -42,11 +43,18 @@ export function rollCards(w: GameScene, n: number, unlocked: School[]): Card[] {
     const lvl = w.passives.get(p.id) || 0;
     if (lvl >= MAX_SPELL_LEVEL) continue;
     if (lvl === 0 && w.passives.size >= MAX_PASSIVES) continue;
-    pool.push({ card: { kind: 'passive', id: p.id, next: lvl + 1 }, weight: lvl > 0 ? 1.1 : 0.8 });
+    pool.push({ card: { kind: 'passive', id: p.id, next: lvl + 1 }, weight: lvl > 0 ? CARD_WEIGHTS.passiveUpgrade : CARD_WEIGHTS.passiveNew });
   }
-  for (const ev of eligibleEvolutions(w)) pool.push({ card: { kind: 'evolution', id: ev }, weight: 6 + w.stats.luck * 10 });
+  for (const ev of eligibleEvolutions(w)) pool.push({ card: { kind: 'evolution', id: ev }, weight: CARD_WEIGHTS.evolution + w.stats.luck * 10 });
 
   const out: Card[] = [];
+  // хотя бы одно улучшение уже взятого заклинания, если такое есть
+  const upgrades = pool.filter((p) => p.card.kind === 'spell' && p.card.next > 1);
+  if (upgrades.length) {
+    const pick = upgrades[(Math.random() * upgrades.length) | 0];
+    out.push(pick.card);
+    pool.splice(pool.indexOf(pick), 1);
+  }
   while (out.length < n && pool.length) {
     const total = pool.reduce((a, b) => a + b.weight, 0);
     let r = Math.random() * total;
@@ -57,6 +65,8 @@ export function rollCards(w: GameScene, n: number, unlocked: School[]): Card[] {
   }
   if (out.length < n) out.push({ kind: 'heal' });
   if (out.length < n) out.push({ kind: 'gold' });
+  // гарантированное улучшение не всегда первое
+  for (let i = out.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [out[i], out[j]] = [out[j], out[i]]; }
   return out;
 }
 

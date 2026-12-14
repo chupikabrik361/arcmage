@@ -7,7 +7,7 @@ export interface MetaUpgrade {
   cost: (lvl: number) => number;
 }
 
-const grow = (base: number, k = 1.6) => (lvl: number) => Math.round(base * Math.pow(k, lvl));
+const grow = (base: number, k = 1.5) => (lvl: number) => Math.round(base * Math.pow(k, lvl));
 
 export const META_UPGRADES: MetaUpgrade[] = [
   { id: 'hp', name: 'Крепкое тело', desc: (l) => `+${l * 10} к стартовому HP`, max: 5, cost: grow(40) },
