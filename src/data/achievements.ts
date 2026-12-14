@@ -1,3 +1,4 @@
+import { SCHOOL_ORDER } from './schools';
 import type { SaveData } from '../save/SaveRepository';
 import type { RunResult } from '../save/SaveRepository';
 
@@ -24,5 +25,5 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'necro1000', name: 'Повелитель мёртвых', desc: 'Убить 1000 врагов некромантом (всего)', reward: 100, check: (s) => (s.stats.killsBySchool.necro || 0) >= 1000 },
   { id: 'pyro5000', name: 'Поджигатель', desc: 'Убить 5000 врагов пиромантом (всего)', reward: 120, check: (s) => (s.stats.killsBySchool.pyro || 0) >= 5000 },
   { id: 'blood_edge', name: 'На лезвии', desc: 'Магией крови продержаться 8 минут', reward: 90, check: (_, r) => r.school === 'blood' && r.time >= 480 },
-  { id: 'all_schools', name: 'Многогранник', desc: 'Открыть все школы магии', reward: 200, check: (s) => s.unlockedSchools.length >= 7 },
+  { id: 'all_schools', name: 'Многогранник', desc: 'Открыть все школы магии', reward: 200, check: (s) => s.unlockedSchools.length >= SCHOOL_ORDER.length },
 ];

@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { masteryCd } from '../../data/evolutions';
 import type { SpellConfig } from '../../data/spells';
 import type { GameScene } from '../../scenes/GameScene';
 import type { Enemy } from '../types';
@@ -31,7 +32,7 @@ export abstract class Spell {
   }
 
   get hasCooldown() { return 'cd' in this.cfg.stats; }
-  cooldown(): number { return this.s('cd') * this.w.stats.cdMul; }
+  cooldown(): number { return this.s('cd') * this.w.stats.cdMul * (1 - masteryCd(this.w.mastery.get(this.cfg.school) || 0)); }
   /** Радиус с учётом пассивки «Размах». */
   area(key = 'radius'): number { return this.s(key) * this.w.stats.areaMul; }
   /** Количество снарядов с учётом «Множителя». */

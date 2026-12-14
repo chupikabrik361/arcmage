@@ -49,6 +49,9 @@ export const CARD_WEIGHTS = {
 };
 
 export const DROPS = {
+  /** Кристаллы ближе driftR сами ползут к магу со скоростью driftSpeed. */
+  driftR: 230,
+  driftSpeed: 45,
   coinChance: 0.015,
   heartChance: 0.004,
   magnetChance: 0.0015,

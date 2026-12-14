@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { DIFFICULTY, DROPS, PLAYER_BASE } from '../data/difficulty';
 import { BOSS_ORDER, ELITE, ELITE_MODS, ENEMIES, type EliteMod } from '../data/enemies';
-import { EVOLUTIONS } from '../data/evolutions';
+import { EVOLUTIONS, masteryDmg } from '../data/evolutions';
 import { PASSIVE_BY_ID, type StatKey } from '../data/passives';
 import { SCHOOLS, type School } from '../data/schools';
 import { SPELL_BY_ID } from '../data/spells';
@@ -48,6 +48,8 @@ export class GameScene extends Phaser.Scene {
   spellMap = new Map<string, Spell>();
   passives = new Map<StatKey, number>();
   evolutions: string[] = [];
+  /** Ступень мастерства по школам (награда за билд из одной школы, см. MASTERY). */
+  mastery = new Map<School, number>();
 
   enemies: Enemy[] = [];
   allies: Ally[] = [];
@@ -166,7 +168,7 @@ export class GameScene extends Phaser.Scene {
 
   private resetState(school: School) {
     this.school = school;
-    this.spells = []; this.spellMap = new Map(); this.passives = new Map(); this.evolutions = [];
+    this.spells = []; this.spellMap = new Map(); this.passives = new Map(); this.evolutions = []; this.mastery = new Map();
     this.enemies = []; this.allies = []; this.projectiles = []; this.gems = [];
     this.telegraphs = []; this.runes = []; this.corpses = []; this.decor = [];
     this.hash = new SpatialHash(32);
@@ -439,6 +441,7 @@ export class GameScene extends Phaser.Scene {
       case 'spell': this.upgradeSpell(c.id); break;
       case 'passive': this.passives.set(c.id, c.next); this.recalcStats(); break;
       case 'evolution': this.applyEvolution(c.id); break;
+      case 'mastery': this.mastery.set(c.school, c.tier); this.fx.ring(this.player.x, this.player.y, 6, 70, SCHOOLS[c.school].color, 0.5, 3); break;
       case 'heal': this.heal(this.player.maxHp * 0.3); break;
       case 'gold': this.coins += 15; break;
     }
@@ -539,6 +542,7 @@ export class GameScene extends Phaser.Scene {
   hit(e: Enemy, dmg: number, school: School | null, opts?: HitOpts) {
     if (!e.active || dmg <= 0) return;
     let d = dmg * this.stats.damageMul;
+    if (school) d *= 1 + masteryDmg(this.mastery.get(school) || 0);
     if (school === 'electro') {
       const ov = this.spellMap.get('overload');
       // Перегрузка усиливает электричество всегда, а в движении — ещё немного сильнее (штрафа за стояние нет)
@@ -1074,6 +1078,11 @@ export class GameScene extends Phaser.Scene {
       const dx = p.x - g.x, dy = p.y - g.y;
       const d2 = dx * dx + dy * dy;
       if (!g.magnet && d2 < pr2) { g.magnet = true; g.v = -50; }
+      // кристаллы на экране сами медленно ползут к магу: можно стоять на месте и не голодать по опыту
+      if (!g.magnet && d2 < DROPS.driftR * DROPS.driftR) {
+        const d = Math.sqrt(d2) || 1;
+        g.x += (dx / d) * DROPS.driftSpeed * dt; g.y += (dy / d) * DROPS.driftSpeed * dt;
+      }
       if (g.magnet) {
         g.v += 600 * dt;
         const d = Math.sqrt(d2) || 1;

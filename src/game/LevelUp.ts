@@ -1,6 +1,6 @@
 import { C } from '../gfx/palette';
 import { CARD_WEIGHTS } from '../data/difficulty';
-import { EVOLUTIONS } from '../data/evolutions';
+import { EVOLUTIONS, MASTERY } from '../data/evolutions';
 import { MAX_PASSIVES, MAX_SPELLS, PASSIVES, PASSIVE_BY_ID, type StatKey } from '../data/passives';
 import { SCHOOLS, type School } from '../data/schools';
 import { MAX_SPELL_LEVEL, SPELLS, SPELL_BY_ID } from '../data/spells';
@@ -10,6 +10,7 @@ export type Card =
   | { kind: 'spell'; id: string; next: number }
   | { kind: 'passive'; id: StatKey; next: number }
   | { kind: 'evolution'; id: string }
+  | { kind: 'mastery'; school: School; tier: number }
   | { kind: 'heal' }
   | { kind: 'gold' };
 
@@ -45,6 +46,7 @@ export function rollCards(w: GameScene, n: number, unlocked: School[]): Card[] {
     if (lvl === 0 && w.passives.size >= MAX_PASSIVES) continue;
     pool.push({ card: { kind: 'passive', id: p.id, next: lvl + 1 }, weight: lvl > 0 ? CARD_WEIGHTS.passiveUpgrade : CARD_WEIGHTS.passiveNew });
   }
+  for (const m of eligibleMastery(w)) pool.push({ card: m, weight: CARD_WEIGHTS.evolution + w.stats.luck * 10 });
   for (const ev of eligibleEvolutions(w)) pool.push({ card: { kind: 'evolution', id: ev }, weight: CARD_WEIGHTS.evolution + w.stats.luck * 10 });
 
   const out: Card[] = [];
@@ -67,6 +69,21 @@ export function rollCards(w: GameScene, n: number, unlocked: School[]): Card[] {
   if (out.length < n) out.push({ kind: 'gold' });
   // гарантированное улучшение не всегда первое
   for (let i = out.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
+
+/** Карточки мастерства школы, которые сейчас можно получить. */
+export function eligibleMastery(w: GameScene): Card[] {
+  const maxed = new Map<School, number>();
+  for (const s of w.spells) {
+    if (s.cfg.tags.includes('evolution') || s.level < MAX_SPELL_LEVEL) continue;
+    maxed.set(s.school, (maxed.get(s.school) || 0) + 1);
+  }
+  const out: Card[] = [];
+  for (const [school, n] of maxed) {
+    const tier = w.mastery.get(school) || 0;
+    if (tier < MASTERY.length && n >= MASTERY[tier].need) out.push({ kind: 'mastery', school, tier: tier + 1 });
+  }
   return out;
 }
 
@@ -93,6 +110,10 @@ export function describeCard(c: Card): CardView {
     case 'passive': {
       const p = PASSIVE_BY_ID[c.id];
       return { title: p.name, sub: c.next === 1 ? 'Новое!' : `Уровень ${c.next}`, desc: p.fmt(p.values[c.next - 1]), color: C.light, icon: p.icon, badge: 'Пассивка' };
+    }
+    case 'mastery': {
+      const sch = SCHOOLS[c.school];
+      return { title: `Мастерство: ${sch.name}`, sub: c.tier > 1 ? 'МАСТЕРСТВО II' : 'МАСТЕРСТВО', desc: MASTERY[c.tier - 1].desc, color: sch.color, icon: sch.icon, badge: 'Награда за верность школе' };
     }
     case 'evolution': {
       const ev = EVOLUTIONS.find((e) => e.id === c.id)!;
