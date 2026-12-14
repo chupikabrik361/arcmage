@@ -1,3 +1,5 @@
+import { RES } from '../gfx/render';
+import { CHAR_SCALE } from '../gfx/characters';
 import { BIOMES } from '../gfx/palette';
 import Phaser from 'phaser';
 import { ACHIEVEMENTS } from '../data/achievements';
@@ -15,7 +17,7 @@ type Screen = 'main' | 'play' | 'shop' | 'schools' | 'ach' | 'records' | 'settin
 export class MenuScene extends Phaser.Scene {
   private floor!: Phaser.GameObjects.TileSprite;
   private vignette!: Phaser.GameObjects.Image;
-  private props: { img: Phaser.GameObjects.Image; fx: number; fy: number; ph: number }[] = [];
+  private props: { img: Phaser.GameObjects.Image; fx: number; fy: number; ph: number; key: string }[] = [];
   private mage!: Phaser.GameObjects.Image;
   private t = 0;
 
@@ -24,18 +26,19 @@ export class MenuScene extends Phaser.Scene {
   create() {
     platform.setClosingConfirmation(false);
     const W = this.scale.width, H = this.scale.height;
-    this.floor = this.add.tileSprite(0, 0, W, H, 'floor').setOrigin(0);
+    this.floor = this.add.tileSprite(0, 0, W, H, 'floor').setOrigin(0).setTileScale(RES);
     // декор и силуэты врагов, притаившиеся по краям тьмы
     this.props = [
       ['cactus', 0.12, 0.2, 1], ['tree', 0.86, 0.32, 1], ['rock_big', 0.2, 0.9, 1], ['skull_big', 0.75, 0.93, 1],
       ['zombie', 0.1, 0.62, 2], ['shooter', 0.9, 0.6, 2], ['bat', 0.78, 0.14, 2], ['tank', 0.14, 0.42, 2],
     ].map(([f, fx, fy, kind]) => {
-      const img = this.add.image(W * (fx as number), H * (fy as number), 'atlas', f as string).setScale(2);
+      const isChar = kind === 2;
+      const img = this.add.image(W * (fx as number), H * (fy as number), isChar ? 'chars' : 'atlas', isChar ? `${f}_0` : (f as string)).setScale(isChar ? 2 * RES * CHAR_SCALE : 2 * RES);
       if (kind === 1) img.setTint(BIOMES.desert.decor).setAlpha(0.7); else img.setFlipX((fx as number) > 0.5);
-      return { img, fx: fx as number, fy: fy as number, ph: Math.random() * 6 };
+      return { img, fx: fx as number, fy: fy as number, ph: Math.random() * 6, key: isChar ? (f as string) : '' };
     });
     this.vignette = this.add.image(0, 0, 'vignette').setOrigin(0).setDisplaySize(W, H);
-    this.mage = this.add.image(W / 2, H * 0.8, 'atlas', 'mage').setScale(3);
+    this.mage = this.add.image(W / 2, H * 0.8, 'chars', 'mage_0').setScale(3 * RES * CHAR_SCALE);
     this.scale.on('resize', this.onResize, this);
     this.events.once('shutdown', () => { this.scale.off('resize', this.onResize, this); clearUI(); });
     this.show('main');
@@ -54,8 +57,11 @@ export class MenuScene extends Phaser.Scene {
   update(_: number, dt: number) {
     this.t += dt / 1000;
     this.floor.setTilePosition(this.t * 4, this.t * 2);
-    this.mage.y = Math.round(this.scale.height * 0.8 + Math.sin(this.t * 1.5) * 2);
-    for (const p of this.props) p.img.y = Math.round(this.scale.height * p.fy + Math.sin(this.t * 1.2 + p.ph) * 1.5);
+    this.mage.y = Math.round(this.scale.height * 0.8 + Math.sin(this.t * 1.5) * 2 * RES);
+    for (const p of this.props) {
+      p.img.y = Math.round(this.scale.height * p.fy + Math.sin(this.t * 1.2 + p.ph) * 1.5 * RES);
+      if (p.key === 'bat') p.img.setFrame(`bat_${Math.floor(this.t * 8 + p.ph) % 4}`, false, false);
+    }
   }
 
   show(s: Screen) {

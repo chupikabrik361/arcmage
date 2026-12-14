@@ -1,3 +1,4 @@
+import { RES } from './gfx/render';
 import Phaser from 'phaser';
 import './style.css';
 import { platform } from './platform';
@@ -18,10 +19,10 @@ function computeSize() {
   const vw = window.innerWidth || 360, vh = window.innerHeight || 640;
   if (vh >= vw) {
     const w = 360;
-    return { w, h: Math.round(Phaser.Math.Clamp((w * vh) / vw, 480, 860)) };
+    return { w: w * RES, h: Math.round(Phaser.Math.Clamp((w * vh) / vw, 480, 860)) * RES };
   }
   const h = 420;
-  return { w: Math.round(Phaser.Math.Clamp((h * vw) / vh, 420, 900)), h };
+  return { w: Math.round(Phaser.Math.Clamp((h * vw) / vh, 420, 900)) * RES, h: h * RES };
 }
 
 const size = computeSize();

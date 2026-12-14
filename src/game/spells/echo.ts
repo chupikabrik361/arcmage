@@ -1,3 +1,4 @@
+import { CHAR_SCALE } from '../../gfx/characters';
 import type Phaser from 'phaser';
 import { C } from '../../gfx/palette';
 import { Spell } from './Spell';
@@ -14,7 +15,7 @@ export class Echo extends Spell {
 
   onTick() {
     if (!this.ghost) {
-      this.ghost = this.w.add.image(0, 0, 'atlas', 'mage').setTintFill(C.purple).setAlpha(0.3).setDepth(11);
+      this.ghost = this.w.add.image(0, 0, 'chars', 'mage_0').setScale(CHAR_SCALE).setTintFill(C.purple).setAlpha(0.3).setDepth(11);
     }
     const pos = this.w.historyAt(this.delay());
     this.ghost.setPosition(Math.round(pos.x), Math.round(pos.y));
