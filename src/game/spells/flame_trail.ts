@@ -17,9 +17,15 @@ export class FlameTrail extends Spell {
 
   onTick(dt: number) {
     const p = this.w.player;
-    if (p.moving) {
-      this.dropT -= dt;
-      if (this.dropT <= 0) { this.dropT = 0.14; this.addPatch(p.x, p.y + 4); }
+    this.dropT -= dt;
+    if (this.dropT <= 0) {
+      if (p.moving) { this.dropT = 0.14; this.addPatch(p.x, p.y + 4); }
+      else {
+        // стоя на месте: земля горит кольцом вокруг мага
+        this.dropT = 0.2;
+        const a = Math.random() * Math.PI * 2, r = 10 + Math.random() * 22;
+        this.addPatch(p.x + Math.cos(a) * r, p.y + 4 + Math.sin(a) * r);
+      }
     }
     for (let i = this.patches.length - 1; i >= 0; i--) {
       const f = this.patches[i];

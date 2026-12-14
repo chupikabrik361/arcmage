@@ -8,6 +8,7 @@ const schools = (process.argv[2] || 'pyro,cryo,electro,necro,blood,chrono,runes'
 const MAXMIN = +(process.argv[3] || 7);
 // ускорение симуляции: update сцены вызывается SPEED раз за кадр (время забега считается честно)
 const SPEED = +(process.env.SPEED || 3);
+const STAND = process.env.STAND === '1';
 const OWN = { pyro: 'Пиромантия', cryo: 'Криомантия', electro: 'Электромантия', necro: 'Некромантия', blood: 'Магия крови', chrono: 'Хрономантия', runes: 'Рунология' };
 
 (async () => {
@@ -19,7 +20,7 @@ const OWN = { pyro: 'Пиромантия', cryo: 'Криомантия', electr
     await p.waitForTimeout(1200);
     // все школы открыты: в настоящей игре школу открывают до того, как ею играть, и её заклинания есть в карточках
     await p.evaluate(() => { window.__profile.data.unlockedSchools = ['pyro', 'cryo', 'electro', 'necro', 'blood', 'chrono', 'runes']; });
-    await p.evaluate((SPEED) => {
+    await p.evaluate(([SPEED, STAND]) => {
       const w0 = window.game.scene.getScene('Game');
       const orig = w0.sys.sceneUpdate;
       w0.sys.sceneUpdate = function (t, d) { for (let i = 0; i < SPEED; i++) orig.call(this, t, d); };
@@ -51,9 +52,11 @@ const OWN = { pyro: 'Пиромантия', cryo: 'Криомантия', electr
           vx = vx * 0.3 + ((best.x - pl.x) / d) * 1.2; vy = vy * 0.3 + ((best.y - pl.y) / d) * 1.2;
         }
         const m = Math.hypot(vx, vy) || 1;
+        // STAND=1: маг почти стоит и отходит, только когда враг вплотную
+        if (STAND && closest > 40 * 40) { joy.active = false; joy.x = 0; joy.y = 0; return; }
         joy.active = true; joy.x = vx / m; joy.y = vy / m;
       }, 33);
-    }, SPEED);
+    }, [SPEED, STAND]);
     const t0 = Date.now();
     while (Date.now() - t0 < (MAXMIN * 60000) / SPEED + 60000) {
       if ((await p.evaluate(() => window.game.scene.getScene('Game').runTime)) >= MAXMIN * 60) break;

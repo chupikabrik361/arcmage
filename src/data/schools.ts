@@ -19,7 +19,7 @@ export const SCHOOLS: Record<School, SchoolDef> = {
   cryo: { id: 'cryo', name: 'Криомантия', color: C.ice, icon: '❄', unlockCost: 0, startSpell: 'ice_shard',
     desc: 'Контроль. Замедляй, замораживай, раскалывай.' },
   electro: { id: 'electro', name: 'Электромантия', color: C.zap, icon: '⚡', unlockCost: 0, startSpell: 'chain_lightning',
-    desc: 'Скорость и цепи. Чем быстрее двигаешься — тем больнее бьёшь.' },
+    desc: 'Цепи и разряды. Молнии сами находят цели, а в движении бьют ещё больнее.' },
   necro: { id: 'necro', name: 'Некромантия', color: C.green, icon: '☠', unlockCost: 250, startSpell: 'raise_dead',
     desc: 'Армия. Ты слаб, но мёртвые сражаются за тебя.' },
   blood: { id: 'blood', name: 'Магия крови', color: C.blood, icon: '🩸', unlockCost: 400, startSpell: 'blood_lance',

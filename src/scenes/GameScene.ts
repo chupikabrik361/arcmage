@@ -377,14 +377,13 @@ export class GameScene extends Phaser.Scene {
 
   recalcStats() {
     const pv = (k: StatKey) => this.passiveValue(k);
-    const overload = this.spellMap.get('overload');
     const oldMax = this.player.maxHp;
     this.stats = {
       damageMul: (1 + profile.up('dmg') * 0.05) * (1 + pv('might')) * (1 + PLAYER_BASE.dmgPerLevel * (this.player.level - 1)),
       cdMul: 1 - pv('haste'),
-      areaMul: 1 + pv('area'),
+      areaMul: (1 + profile.up('area') * 0.06) * (1 + pv('area')),
       projBonus: pv('multishot'),
-      speedMul: (1 + profile.up('speed') * 0.04) * (1 + pv('speed') + (overload ? overload.s('speed') : 0)),
+      speedMul: 1,
       maxHpBonus: profile.up('hp') * 10 + pv('maxHp'),
       regen: pv('regen'),
       pickupMul: (1 + profile.up('magnet') * 0.15) * (1 + pv('pickup')),
@@ -542,7 +541,8 @@ export class GameScene extends Phaser.Scene {
     let d = dmg * this.stats.damageMul;
     if (school === 'electro') {
       const ov = this.spellMap.get('overload');
-      if (ov) d *= this.player.moving ? 1 + ov.s('k') * this.stats.speedMul : 0.75;
+      // Перегрузка усиливает электричество всегда, а в движении — ещё немного сильнее (штрафа за стояние нет)
+      if (ov) d *= 1 + ov.s('k') * (this.player.moving ? 1.3 : 1);
     }
     const bl = this.spellMap.get('bloodlust');
     if (bl) {
