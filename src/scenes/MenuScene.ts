@@ -161,7 +161,7 @@ export class MenuScene extends Phaser.Scene {
           this.show('main');
         }, 'btn secondary small');
         root.append(h('div', { class: 'screen' }, h('div', { class: 'h2' }, 'Настройки'),
-          toggle('Цифры урона', 'damageNumbers'), toggle('Тряска камеры', 'screenShake'),
+          toggle('Тряска камеры', 'screenShake'),
           toggle('Вибрация', 'haptics'), toggle('Звук', 'sound'),
           h('div', { class: 'hint' }, platform.isTelegram ? 'Прогресс сохраняется в облаке Telegram.' : 'Прогресс сохраняется в браузере (localStorage).'),
           reset, back()));

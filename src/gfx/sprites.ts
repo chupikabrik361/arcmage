@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { PALETTE } from './palette';
+import { BIOMES, type Biome, colorOf } from './palette';
+import { T_HD } from './sprites_hd';
 
 /**
  * Все спрайты — пиксельные шаблоны. Символ = индекс палитры (0-9, a-f), '.' = прозрачный.
@@ -9,246 +10,246 @@ export const PX = 2; // один пиксель шаблона = 2 пиксел�
 
 const T: Record<string, string[]> = {
   mage: [
-    '.....cc.....',
-    '....ccc.....',
-    '...cccc...f.',
-    '..ccbcccc.f.',
-    '.cccccccc6f6',
-    '...5555...f.',
-    '...3553...f.',
-    '..a5555a..f.',
-    '.aaaaaaaa.f.',
-    '.aaacaaa5.f.',
-    '.aaacaaa..f.',
-    '.aaacaaa..f.',
-    '.aaaaaaa..f.',
-    '..3...3.....',
+    '.....77.....',
+    '....777.....',
+    '...7777...4.',
+    '..7747777444',
+    '.77777777.4.',
+    '...2222...4.',
+    '...1221...4.',
+    '..522225..4.',
+    '.55555555.4.',
+    '.55575552.4.',
+    '.5557555..4.',
+    '.5557555..4.',
+    '.5555555..4.',
+    '..1...1.....',
   ],
   zombie: [
-    '..ddd...',
-    '.d4d4d..',
-    '.ddddd..',
-    '..d3d...',
-    '.33333d.',
-    'd33333..',
-    '..333...',
-    '..3.3...',
-    '.33.33..',
+    '..666...',
+    '.61616..',
+    '.66666..',
+    '..616...',
+    '.111116.',
+    '611111..',
+    '..111...',
+    '..1.1...',
+    '.11.11..',
   ],
   bat: [
-    'c......c',
-    'cc.cc.cc',
-    'ccccccc.',
-    '.c7cc7c.',
-    '..cccc..',
-    '...cc...',
+    '7......7',
+    '77.77.77',
+    '7777777.',
+    '.737737.',
+    '..7777..',
+    '...77...',
   ],
   tank: [
-    '...3333...',
-    '..344443..',
-    '..374473..',
-    '.33444433.',
-    '3344444433',
-    '3443443443',
-    '3443443443',
-    '3344444433',
-    '.33444433.',
-    '..344443..',
-    '..33..33..',
-    '.333..333.',
+    '...1111...',
+    '..122221..',
+    '..132231..',
+    '.11222211.',
+    '1122222211',
+    '1221221221',
+    '1221221221',
+    '1122222211',
+    '.11222211.',
+    '..122221..',
+    '..11..11..',
+    '.111..111.',
   ],
   shooter: [
-    '..eee...',
-    '.eeeee..',
-    '.e080e..',
-    '.eeeee.5',
-    'eeeeeee5',
-    '.eeeee.5',
-    '.eeeee..',
-    '.eeeee..',
-    '.e...e..',
-    'ee...ee.',
+    '..333...',
+    '.33333..',
+    '.30403..',
+    '.33333.2',
+    '33333332',
+    '.33333.2',
+    '.33333..',
+    '.33333..',
+    '.3...3..',
+    '33...33.',
   ],
   charger: [
-    '5........',
-    '.5ee.....',
-    '.eeeeeee.',
-    'e7eeeeeee',
-    'eeeeeeeee',
-    '.eeeeeee.',
-    '.4.4..4.4',
-    '.4.4..4.4',
+    '2........',
+    '.233.....',
+    '.3333333.',
+    '333333333',
+    '333333333',
+    '.3333333.',
+    '.1.1..1.1',
+    '.1.1..1.1',
   ],
   slime: [
-    '...dddd...',
-    '..dddddd..',
-    '.dd6dd6dd.',
-    '.dd0dd0dd.',
-    'dddddddddd',
-    'dddddddddd',
-    '.dddddddd.',
-    '..d.dd.d..',
+    '...6666...',
+    '..666666..',
+    '.66266266.',
+    '.66066066.',
+    '6666666666',
+    '6666666666',
+    '.66666666.',
+    '..6.66.6..',
   ],
   slime_small: [
-    '.ddd.',
-    'd6d6d',
-    'ddddd',
-    '.d.d.',
+    '.666.',
+    '62626',
+    '66666',
+    '.6.6.',
   ],
   summoner: [
-    '...c.....',
-    '..ccc..f.',
-    '.ccccc.f.',
-    '.cb3bc.f.',
-    '.ccccccf.',
-    'ccccccc..',
-    '.cc3cc...',
-    '.cc3cc...',
-    '.ccccc...',
-    '.ccccc...',
-    'cc...cc..',
+    '...7.....',
+    '..777..4.',
+    '.77777.4.',
+    '.74147.4.',
+    '.7777774.',
+    '7777777..',
+    '.77177...',
+    '.77177...',
+    '.77777...',
+    '.77777...',
+    '77...77..',
   ],
   bomber: [
-    '....8.',
-    '...7..',
+    '....4.',
+    '...3..',
     '..00..',
     '.0000.',
     '000000',
-    '0770770',
+    '0330330',
     '000000',
     '.0000.',
   ],
   shield: [
-    '..444.....',
-    '.44444....',
-    '.4b4b4.555',
-    '..444..565',
-    '.33333.565',
-    '3333333565',
-    '.33333.565',
-    '.33333.555',
-    '.3...3....',
-    '33...33...',
+    '..111.....',
+    '.11111....',
+    '.14141.222',
+    '..111..222',
+    '.11111.222',
+    '1111111222',
+    '.11111.222',
+    '.11111.222',
+    '.1...1....',
+    '11...11...',
   ],
   skeleton: [
-    '.555..',
-    '56565.',
-    '.555..',
-    '..5...',
-    '55555.',
-    '..5...',
-    '.5.5..',
-    '5...5.',
+    '.222..',
+    '22222.',
+    '.222..',
+    '..2...',
+    '22222.',
+    '..2...',
+    '.2.2..',
+    '2...2.',
   ],
   golem: [
-    '...5555...',
-    '..555555..',
-    '..5d55d5..',
-    '.55555555.',
-    '5555555555',
-    '55.5555.55',
-    '55.5555.55',
-    '...5555...',
-    '..55..55..',
-    '.555..555.',
+    '...2222...',
+    '..222222..',
+    '..262262..',
+    '.22222222.',
+    '2222222222',
+    '22.2222.22',
+    '22.2222.22',
+    '...2222...',
+    '..22..22..',
+    '.222..222.',
   ],
   boss_colossus: [
-    '.....33333333.....',
-    '....3444444443....',
-    '...344444444443...',
-    '...3477444477443..',
-    '...344444444443...',
-    '..33444333344433..',
-    '.3344444444444433.',
-    '334444444444444433',
-    '344433444444334443',
-    '344433444444334443',
-    '344433444444334443',
-    '33333.34444443.333',
-    '.333..34444443..33',
-    '......34433443....',
-    '......3443.3443...',
-    '.....33443.34433..',
-    '.....3333...3333..',
+    '.....11111111.....',
+    '....1222222221....',
+    '...122222222221...',
+    '...1233222233221..',
+    '...122222222221...',
+    '..11222111122211..',
+    '.1122222222222211.',
+    '112222222222222211',
+    '122211222222112221',
+    '122211222222112221',
+    '122211222222112221',
+    '11111.12222221.111',
+    '.111..12222221..11',
+    '......12211221....',
+    '......1221.1221...',
+    '.....11221.12211..',
+    '.....1111...1111..',
   ],
   boss_queen: [
-    'c.......cc.......c',
-    'cc.....cccc.....cc',
-    'ccc...cccccc...ccc',
-    'cccc.cc7cc7cc.cccc',
-    'ccccccccccccccccc.',
-    '.cccccccbbcccccc..',
-    '..ccccc8888cccc...',
-    '...cccccccccccc...',
-    '....cccc88cccc....',
-    '.....cccccccc.....',
-    '......cc88cc......',
-    '.......cccc.......',
-    '........cc........',
+    '7.......77.......7',
+    '77.....7777.....77',
+    '777...777777...777',
+    '7777.77377377.7777',
+    '77777777777777777.',
+    '.777777744777777..',
+    '..7777744447777...',
+    '...777777777777...',
+    '....7777447777....',
+    '.....77777777.....',
+    '......774477......',
+    '.......7777.......',
+    '........77........',
   ],
   boss_lich: [
-    '.......f.f.f......',
-    '.......fffff......',
-    '......666666......',
-    '.....66066066.....',
-    '.....66666666.....',
-    '......606060......',
-    '.....cccccccc..9..',
-    '....cccccccccc.9..',
-    '...ccccc66cccccf..',
-    '...cccccccccccc9..',
-    '...cccccccccc..9..',
-    '...ccccc66ccc..9..',
-    '...cccccccccc..9..',
-    '..cccccccccccc.9..',
-    '.cccccccccccccc...',
-    'cc.cc.cc.cc.cc....',
+    '.......4.4.4......',
+    '.......44444......',
+    '......222222......',
+    '.....22022022.....',
+    '.....22222222.....',
+    '......202020......',
+    '.....77777777..5..',
+    '....7777777777.5..',
+    '...7777722777774..',
+    '...7777777777775..',
+    '...7777777777..5..',
+    '...7777722777..5..',
+    '...7777777777..5..',
+    '..777777777777.5..',
+    '.77777777777777...',
+    '77.77.77.77.77....',
   ],
-  gem: ['.6.', '666', '666', '.6.'],
-  gem_big: ['..6..', '.666.', '66666', '.666.', '..6..'],
-  coin: ['.888.', '8f8f8', '8ff88', '8f8f8', '.888.'],
-  heart: ['.e.e.', 'eeeee', 'eeeee', '.eee.', '..e..'],
-  magnet: ['e...a', 'e...a', 'e...a', 'ee.aa', '.eaa.'],
-  chest: ['ffffff', 'f8888f', 'ffbbff', 'f8888f', 'ffffff'],
-  orb: ['.66.', '6666', '6666', '.66.'],
-  orb_big: ['..66..', '.6666.', '666666', '666666', '.6666.', '..66..'],
-  shard: ['666666', '.6666.'],
-  lance: ['66666666', '.666666.'],
-  px: ['6'],
-  dot: ['66', '66'],
+  gem: ['.w.', 'www', 'www', '.w.'],
+  gem_big: ['..w..', '.www.', 'wwwww', '.www.', '..w..'],
+  coin: ['.444.', '44044', '40404', '44044', '.444.'],
+  heart: ['.3.3.', '33333', '33333', '.333.', '..3..'],
+  magnet: ['3...5', '3...5', '3...5', '33.55', '.355.'],
+  chest: ['444444', '400004', '441144', '400004', '444444'],
+  orb: ['.ww.', 'wwww', 'wwww', '.ww.'],
+  orb_big: ['..ww..', '.wwww.', 'wwwwww', 'wwwwww', '.wwww.', '..ww..'],
+  shard: ['wwwwww', '.wwww.'],
+  lance: ['wwwwwwww', '.wwwwww.'],
+  px: ['w'],
+  dot: ['ww', 'ww'],
   rune: [
-    '..fffff..',
-    '.f.....f.',
-    'f..f.f..f',
-    'f...f...f',
-    'f..f.f..f',
-    'f...f...f',
-    '.f.....f.',
-    '..fffff..',
+    '..wwwww..',
+    '.w.....w.',
+    'w..w.w..w',
+    'w...w...w',
+    'w..w.w..w',
+    'w...w...w',
+    '.w.....w.',
+    '..wwwww..',
   ],
   rune_trap: [
-    '..eeeee..',
-    '.e.....e.',
-    'e...e...e',
-    'e..eee..e',
-    'e...e...e',
-    '.e.....e.',
-    '..eeeee..',
+    '..33333..',
+    '.3.....3.',
+    '3...3...3',
+    '3..333..3',
+    '3...3...3',
+    '.3.....3.',
+    '..33333..',
   ],
   rune_beacon: [
-    '...f...',
-    '..fbf..',
-    '.fbbbf.',
-    'fbb6bbf',
-    '.fbbbf.',
-    '..fbf..',
-    '...f...',
+    '...4...',
+    '..444..',
+    '.44444.',
+    '4442444',
+    '.44444.',
+    '..444..',
+    '...4...',
   ],
-  rock: ['.33.', '3443', '3333'],
-  rock2: ['..33..', '.3443.', '334443', '333333'],
-  grass: ['3.3', '.3.', '3.3'],
-  bones: ['5..5', '.55.', '5..5'],
-  crack: ['2...', '.2..', '.22.', '...2'],
+  rock: ['.11.', '1111', '1111'],
+  rock2: ['..11..', '.1111.', '111111', '111111'],
+  grass: ['1.1', '.1.', '1.1'],
+  bones: ['1..1', '.11.', '1..1'],
+  crack: ['1...', '.1..', '.11.', '...1'],
 };
 
 /** Пиксельный шрифт 3×5 для цифр урона. */
@@ -273,18 +274,22 @@ export const FONT_KEY = 'digits';
 
 function hex(c: number) { return '#' + c.toString(16).padStart(6, '0'); }
 
+/** Декор земли рисуется тёмным оттенком текущей земли. */
+const DECOR_KEYS = new Set(['rock', 'rock2', 'grass', 'bones', 'crack']);
+
 export function buildTextures(scene: Phaser.Scene) {
   // ---- атлас спрайтов ----
-  const entries = Object.entries(T).map(([k, rows]) => {
-    const w = Math.max(...rows.map((r) => r.length));
-    return { k, rows, w, h: rows.length };
-  });
+  // персонажи — в двойном разрешении (px = 1), предметы и эффекты — крупным пикселем (px = PX)
+  const entries = [
+    ...Object.entries(T).filter(([k]) => !(k in T_HD)).map(([k, rows]) => ({ k, rows, px: PX, decor: DECOR_KEYS.has(k) })),
+    ...Object.entries(T_HD).map(([k, rows]) => ({ k, rows, px: 1, decor: false })),
+  ].map((e) => ({ ...e, w: Math.max(...e.rows.map((r) => r.length)), h: e.rows.length }));
   const pad = 1;
   const atlasW = 256;
   let x = 0, y = 0, rowH = 0;
   const pos: Record<string, { x: number; y: number; w: number; h: number }> = {};
   for (const e of entries) {
-    const w = e.w * PX, h = e.h * PX;
+    const w = e.w * e.px, h = e.h * e.px;
     if (x + w + pad > atlasW) { x = 0; y += rowH + pad; rowH = 0; }
     pos[e.k] = { x, y, w, h };
     x += w + pad; rowH = Math.max(rowH, h);
@@ -294,37 +299,34 @@ export function buildTextures(scene: Phaser.Scene) {
   const ctx = tex.getContext();
   for (const e of entries) {
     const p = pos[e.k];
-    e.rows.forEach((row, ry) => {
+    const rows = e.px === 1 ? withRim(e.rows) : e.rows;
+    rows.forEach((row, ry) => {
       for (let rx = 0; rx < row.length; rx++) {
         const ch = row[rx];
         if (ch === '.') continue;
-        ctx.fillStyle = hex(PALETTE[parseInt(ch, 16)]);
-        ctx.fillRect(p.x + rx * PX, p.y + ry * PX, PX, PX);
+        ctx.fillStyle = hex(e.decor ? 0xffffff : colorOf(ch)); // декор перекрашивается tint'ом под биом
+        ctx.fillRect(p.x + rx * e.px, p.y + ry * e.px, e.px, e.px);
       }
     });
     tex.add(e.k, 0, p.x, p.y, p.w, p.h);
   }
   tex.refresh();
 
-  // ---- пол: процедурный тайл 64×64 ----
-  const floor = scene.textures.createCanvas('floor', 64, 64)!;
-  const fc = floor.getContext();
-  fc.fillStyle = hex(PALETTE[1]);
-  fc.fillRect(0, 0, 64, 64);
-  const rnd = mulberry(1337);
-  for (let i = 0; i < 70; i++) {
-    fc.fillStyle = hex(rnd() < 0.7 ? PALETTE[2] : PALETTE[0]);
-    fc.fillRect(Math.floor(rnd() * 32) * 2, Math.floor(rnd() * 32) * 2, 2, 2);
-  }
-  // плиты
-  fc.fillStyle = hex(PALETTE[0]);
-  fc.globalAlpha = 0.35;
-  fc.fillRect(0, 0, 64, 2);
-  fc.fillRect(0, 0, 2, 64);
-  fc.fillRect(32, 32, 32, 2);
-  fc.fillRect(32, 0, 2, 32);
-  fc.globalAlpha = 1;
-  floor.refresh();
+  // ---- земля: процедурный тайл 64×64 на каждый биом, почти однотонный, без сетки плит ----
+  (Object.keys(BIOMES) as Biome[]).forEach((b) => buildFloor(scene, `floor_${b}`, b));
+  buildFloor(scene, 'floor', 'desert'); // меню
+
+  // ---- виньетка: радиальное затемнение к краям экрана (растягивается под размер камеры) ----
+  const vs = 256;
+  const vig = scene.textures.createCanvas('vignette', vs, vs)!;
+  const vc = vig.getContext();
+  const grad = vc.createRadialGradient(vs / 2, vs / 2, vs * 0.18, vs / 2, vs / 2, vs * 0.72);
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(0.6, 'rgba(0,0,0,0.12)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.35)');
+  vc.fillStyle = grad;
+  vc.fillRect(0, 0, vs, vs);
+  vig.refresh();
 
   // ---- шрифт цифр ----
   const cw = 4 * PX, ch = 6 * PX;
@@ -333,11 +335,11 @@ export function buildTextures(scene: Phaser.Scene) {
   [...FONT_CHARS].forEach((c, i) => {
     const g = FONT[c];
     // обводка
-    ftx.fillStyle = '#0b0b14';
+    ftx.fillStyle = '#060608';
     g.forEach((row, ry) => [...row].forEach((v, rx) => {
       if (v === '1') ftx.fillRect(i * cw + rx * PX, ry * PX, PX * 2, PX * 2);
     }));
-    ftx.fillStyle = '#ffffff';
+    ftx.fillStyle = '#d8d2c6';
     g.forEach((row, ry) => [...row].forEach((v, rx) => {
       if (v === '1') ftx.fillRect(i * cw + rx * PX, ry * PX, PX, PX);
     }));
@@ -348,6 +350,29 @@ export function buildTextures(scene: Phaser.Scene) {
     spacing: { x: 0, y: 0 }, offset: { x: 0, y: 0 }, lineSpacing: 0,
   };
   scene.cache.bitmapFont.add(FONT_KEY, Phaser.GameObjects.RetroFont.Parse(scene, cfg as unknown as Phaser.Types.GameObjects.BitmapText.RetroFontConfig));
+}
+
+function buildFloor(scene: Phaser.Scene, key: string, biome: Biome) {
+  const c = BIOMES[biome];
+  const floor = scene.textures.createCanvas(key, 64, 64)!;
+  const fc = floor.getContext();
+  fc.fillStyle = hex(c.base);
+  fc.fillRect(0, 0, 64, 64);
+  const rnd = mulberry(1337);
+  for (let i = 0; i < 40; i++) {
+    fc.fillStyle = hex(rnd() < 0.5 ? c.spot : c.dark);
+    fc.fillRect(Math.floor(rnd() * 32) * 2, Math.floor(rnd() * 32) * 2, 2, 2);
+  }
+  floor.refresh();
+}
+
+/** Блик по краю силуэта: пиксели силуэта (0) на верхней и боковых границах красятся в контурный цвет (1). */
+function withRim(rows: string[]): string[] {
+  const at = (x: number, y: number) => (y < 0 || y >= rows.length ? '.' : rows[y][x] ?? '.');
+  return rows.map((row, y) => [...row].map((ch, x) => {
+    if (ch !== '0') return ch;
+    return at(x, y - 1) === '.' || at(x - 1, y) === '.' || at(x + 1, y) === '.' ? '1' : ch;
+  }).join(''));
 }
 
 export function mulberry(seed: number) {

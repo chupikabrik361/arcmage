@@ -45,13 +45,8 @@ function applyTheme() {
   const root = document.documentElement.style;
   const p = (isTelegram && tg.themeParams) || {};
   const set = (name: string, val: string | undefined, fallback: string) => root.setProperty(name, val || fallback);
-  set('--ui-bg', p.bg_color, '#12121f');
-  set('--ui-bg2', p.secondary_bg_color, '#1c1c30');
-  set('--ui-text', p.text_color, '#e8e8f4');
-  set('--ui-hint', p.hint_color, '#8a8aa8');
-  set('--ui-button', p.button_color, '#7b4dff');
-  set('--ui-button-text', p.button_text_color, '#ffffff');
-  set('--ui-accent', p.accent_text_color || p.link_color, '#b08bff');
+  // Игра держит собственный тёмный стиль; из темы Telegram берём только акцент для ссылок.
+  set('--ui-accent', p.accent_text_color || p.link_color, '#8a76b0');
 }
 
 export const platform = {
@@ -67,7 +62,7 @@ export const platform = {
         try { tg.disableVerticalSwipes(); } catch { /* noop */ }
       }
       if (versionAtLeast('6.1')) {
-        try { tg.setHeaderColor?.('#0b0b14'); tg.setBackgroundColor?.('#0b0b14'); } catch { /* noop */ }
+        try { tg.setHeaderColor?.('#060609'); tg.setBackgroundColor?.('#060609'); } catch { /* noop */ }
       }
       const onEvt = (name: string, fn: () => void) => { try { tg.onEvent(name, fn); } catch { /* noop */ } };
       onEvt('themeChanged', applyTheme);
