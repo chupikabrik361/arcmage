@@ -5,7 +5,7 @@ import { DIFFICULTY, DROPS, PLAYER_BASE } from '../data/difficulty';
 import { BOSS_ORDER, ELITE, ELITE_MODS, ENEMIES, type EliteMod } from '../data/enemies';
 import { EVOLUTIONS, masteryDmg } from '../data/evolutions';
 import { PASSIVE_BY_ID, type StatKey } from '../data/passives';
-import { SCHOOLS, type School } from '../data/schools';
+import { SCHOOLS, openSchools, type School } from '../data/schools';
 import { SPELL_BY_ID } from '../data/spells';
 import { C, BIOMES, pickBiome, type Biome } from '../gfx/palette';
 import { mulberry } from '../gfx/sprites';
@@ -481,7 +481,7 @@ export class GameScene extends Phaser.Scene {
     this.pauses.add('levelup');
     platform.haptic('light');
     audio.play('levelup');
-    const roll = () => rollCards(this, this.choices, profile.data.unlockedSchools);
+    const roll = () => rollCards(this, this.choices, openSchools(profile.data.unlockedSchools));
     const fromChest = this.pendingChests > 0;
     const title = fromChest ? 'Сундук!' : `Уровень ${this.player.level - this.pendingPicks + this.pendingChests + 1}!`;
     this.ui.showLevelUp(title, roll(), this.rerolls, (card) => {

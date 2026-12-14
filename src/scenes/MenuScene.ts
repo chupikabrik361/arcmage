@@ -4,7 +4,7 @@ import { BIOMES } from '../gfx/palette';
 import Phaser from 'phaser';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { META_UPGRADES } from '../data/meta';
-import { SCHOOLS, SCHOOL_ORDER, type School } from '../data/schools';
+import { SCHOOLS, SCHOOL_ORDER, isSchoolOpen, type School } from '../data/schools';
 import { SPELL_BY_ID } from '../data/spells';
 import { platform } from '../platform';
 import { audio } from '../audio';
@@ -91,7 +91,7 @@ export class MenuScene extends Phaser.Scene {
       case 'play': {
         const list = h('div', { class: 'list' }, ...SCHOOL_ORDER.map((id) => {
           const sc = SCHOOLS[id];
-          const open = d.unlockedSchools.includes(id);
+          const open = isSchoolOpen(d.unlockedSchools, id);
           return h('div', {
             class: 'item' + (open ? '' : ' locked'), style: { '--c': hex(sc.color), cursor: open ? 'pointer' : 'default' },
             onclick: () => { if (open) this.startRun(id); else this.show('schools'); },
@@ -126,7 +126,7 @@ export class MenuScene extends Phaser.Scene {
       case 'schools': {
         const list = h('div', { class: 'list' }, ...SCHOOL_ORDER.map((id) => {
           const sc = SCHOOLS[id];
-          const open = d.unlockedSchools.includes(id);
+          const open = isSchoolOpen(d.unlockedSchools, id);
           return h('div', { class: 'item' + (open ? ' done' : ''), style: { '--c': hex(sc.color) } },
             h('div', { class: 'icon' }, sc.icon),
             h('div', { class: 'grow' }, h('div', { class: 'name' }, sc.name), h('div', { class: 'desc' }, sc.desc)),
