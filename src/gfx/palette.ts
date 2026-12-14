@@ -49,7 +49,9 @@ export const C = {
   danger: 0xe0402c, // опасность: самый насыщенный цвет, чтобы телеграфы читались
 };
 
-/** Цвет символа шаблона: 0-7 — палитра, w — белая основа для спрайтов, которые перекрашиваются tint'ом. */
+/** Цвет символа шаблона: 0-7 — палитра, w/x — светлая/тёмная основа для спрайтов, которые перекрашиваются tint'ом. */
 export function colorOf(ch: string): number {
-  return ch === 'w' ? 0xffffff : PALETTE[parseInt(ch, 16)];
+  if (ch === 'w') return 0xffffff;
+  if (ch === 'x') return 0x8c8c8c; // тень на перекрашиваемых спрайтах
+  return PALETTE[parseInt(ch, 16)];
 }

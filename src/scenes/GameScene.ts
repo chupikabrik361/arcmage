@@ -1151,7 +1151,9 @@ export class GameScene extends Phaser.Scene {
 
     // игрок
     const ps = this.playerSprite;
-    ps.setPosition(Math.round(p.x), Math.round(p.y));
+    // шаг: маг слегка подпрыгивает при ходьбе
+    const pBob = p.moving ? -Math.round(Math.abs(Math.sin(this.runTime * 11))) : 0;
+    ps.setPosition(Math.round(p.x), Math.round(p.y) + pBob);
     if (p.moving) ps.setFlipX(p.dirX < 0);
     if (p.hurtT > 0) ps.setTintFill(C.danger);
     else ps.clearTint();
@@ -1161,7 +1163,10 @@ export class GameScene extends Phaser.Scene {
     for (const e of this.enemies) {
       if (!e.active) continue;
       const s = e.sprite;
-      s.setPosition(Math.round(e.x), Math.round(e.y));
+      // шаг: враги покачиваются при движении (боссы — тяжелее и медленнее)
+      const sp = Math.abs(e.vx) + Math.abs(e.vy);
+      const bob = sp > 4 && e.freezeT <= 0 ? -Math.round(Math.abs(Math.sin(this.runTime * (e.boss ? 5 : 9) + e.id)) * (e.boss ? 2 : 1)) : 0;
+      s.setPosition(Math.round(e.x), Math.round(e.y) + bob);
       if (e.vx < -1) s.setFlipX(true); else if (e.vx > 1) s.setFlipX(false);
       const want = e.flashT > 0 ? 1 : e.freezeT > 0 ? 2 : e.burnT > 0 ? 3 : e.slowT > 0 ? 4 : 0;
       if (want !== e.tintCache) {
@@ -1176,6 +1181,11 @@ export class GameScene extends Phaser.Scene {
 
     const g = this.gUnder;
     g.clear();
+    // тени под всеми персонажами: силуэты «стоят» на земле
+    g.fillStyle(0x000000, 0.28);
+    for (const e of this.enemies) if (e.active && !e.boss) g.fillEllipse(e.x, e.y + e.r * 0.9, e.r * 2.2, e.r * 0.8);
+    for (const a of this.allies) if (a.active) g.fillEllipse(a.x, a.y + 5, 10, 4);
+    g.fillEllipse(p.x, p.y + 12, 16, 5);
     // телеграфы
     for (const t of this.telegraphs) {
       const k = Math.min(1, t.t / t.dur);
@@ -1230,13 +1240,15 @@ export class GameScene extends Phaser.Scene {
     const x0 = Math.floor(cam.scrollX / CELL) - 1, x1 = Math.floor((cam.scrollX + cam.width) / CELL) + 1;
     const y0 = Math.floor(cam.scrollY / CELL) - 1, y1 = Math.floor((cam.scrollY + cam.height) / CELL) + 1;
     let i = 0;
-    const frames = ['rock', 'rock2', 'grass', 'grass', 'bones', 'crack', 'crack'];
+    const frames = ['rock', 'rock2', 'tuft', 'tuft', 'grass', 'bones', 'crack', 'crack', 'tuft', 'rock2'];
+    const big = ['tree', 'cactus', 'skull_big', 'rock_big', 'rock_big', 'cactus'];
     for (let cx = x0; cx <= x1; cx++) {
       for (let cy = y0; cy <= y1; cy++) {
         const r = mulberry((cx * 73856093) ^ (cy * 19349663));
-        if (r() > 0.3 || i >= this.decor.length) continue;
+        if (r() > 0.45 || i >= this.decor.length) continue;
         const d = this.decor[i++];
-        d.setFrame(frames[(r() * frames.length) | 0]).setPosition(cx * CELL + r() * CELL, cy * CELL + r() * CELL).setVisible(true).setAlpha(0.8).setTint(BIOMES[this.biome].decor);
+        const roll = r();
+        d.setFrame(roll < 0.12 ? big[(r() * big.length) | 0] : frames[(r() * frames.length) | 0]).setPosition(cx * CELL + r() * CELL, cy * CELL + r() * CELL).setVisible(true).setAlpha(roll < 0.12 ? 0.6 : 0.8).setTint(BIOMES[this.biome].decor);
       }
     }
     for (; i < this.decor.length; i++) this.decor[i].setVisible(false);
